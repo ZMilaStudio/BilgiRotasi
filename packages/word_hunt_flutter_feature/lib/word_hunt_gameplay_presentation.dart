@@ -81,6 +81,7 @@ class WordHuntGameplaySkin {
     required this.completionSurfaceTop,
     required this.completionSurfaceBottom,
     required this.completionIcon,
+    this.fontFamily = 'serif',
     this.backIconAsset,
     this.metricPanelAsset,
     this.targetPlateAsset,
@@ -112,6 +113,7 @@ class WordHuntGameplaySkin {
   final Color completionSurfaceTop;
   final Color completionSurfaceBottom;
   final IconData completionIcon;
+  final String fontFamily;
   final String? backIconAsset;
   final String? metricPanelAsset;
   final String? targetPlateAsset;

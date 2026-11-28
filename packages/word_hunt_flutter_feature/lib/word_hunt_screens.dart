@@ -1858,7 +1858,7 @@ class _HarborGameplayHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: skin.primaryTextColor,
-                    fontFamily: 'serif',
+                    fontFamily: skin.fontFamily,
                     fontSize: 28,
                     height: 1,
                     fontWeight: FontWeight.w900,
@@ -1875,7 +1875,7 @@ class _HarborGameplayHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: skin.secondaryTextColor,
-                    fontFamily: 'serif',
+                    fontFamily: skin.fontFamily,
                     fontSize: 13.5,
                     letterSpacing: .25,
                     shadows: const [
@@ -2036,7 +2036,7 @@ class _HarborWordPlate extends StatelessWidget {
             word,
             style: TextStyle(
               color: found ? skin.accentColor : skin.primaryTextColor,
-              fontFamily: 'serif',
+              fontFamily: skin.fontFamily,
               fontSize: 12.5,
               height: 1,
               fontWeight: FontWeight.w900,

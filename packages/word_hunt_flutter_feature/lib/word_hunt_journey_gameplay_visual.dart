@@ -55,6 +55,7 @@ class JourneyGameplayVisual {
             : text;
     final skin = WordHuntGameplaySkin(
       id: '${theme.id}_readable',
+      fontFamily: 'Roboto',
       scaffoldColor: theme.top,
       primaryTextColor: text,
       secondaryTextColor: text,

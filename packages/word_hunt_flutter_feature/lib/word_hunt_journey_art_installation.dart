@@ -15,7 +15,10 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   JourneyArtKit(
     themeId: 'fener_cliffs_v1',
     baseAtmosphere: _journeyAsset('fener/cliffs/base'),
-    rightEnvironment: [_journeyAsset('fener/cliffs/right_01')],
+    rightEnvironment: [
+      _journeyAsset('fener/cliffs/right_01'),
+      _journeyAsset('fener/cliffs/right_02'),
+    ],
     landmarkAssets: {
       50: _journeyAsset('fener/cliffs/distant_beacon'),
     },
@@ -31,7 +34,10 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   JourneyArtKit(
     themeId: 'fener_beacon_v1',
     baseAtmosphere: _journeyAsset('fener/beacon/base'),
-    rightEnvironment: [_journeyAsset('fener/beacon/right_01')],
+    rightEnvironment: [
+      _journeyAsset('fener/beacon/right_01'),
+      _journeyAsset('fener/beacon/right_02'),
+    ],
     landmarkAssets: {
       100: _journeyAsset('fener/beacon/main_lighthouse'),
     },
@@ -120,4 +126,8 @@ const _journeyExports = <String, (Size, String, BoxFit)>{
       'd1612691f312a88369239e7b3d0e58090284c64d457cf7b558b686347e6d33c3', BoxFit.contain),
   'biomes/night/terrain': (Size(512, 768),
       'c44df2d722e61830ec0000c76b857ce7ea7c50b738608a8a51d7955ae91af786', BoxFit.contain),
+  'fener/cliffs/right_02': (Size(512, 468),
+      'c8730f0f7667cf0441f678a395ced3b4314b7b3bb5d0c77e1f5709c66e6b3b0f', BoxFit.contain),
+  'fener/beacon/right_02': (Size(512, 553),
+      'c63d44edbb21e00a94899a9fdf53d28f2c9df7bc429ce4d7fdc273f9c53429d8', BoxFit.contain),
 };
