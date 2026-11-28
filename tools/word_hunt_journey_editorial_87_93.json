@@ -94,7 +94,8 @@
       "starRules": {
         "twoStarMaxMistakes": 2,
         "threeStarMaxMistakes": 0
-      }
+      },
+      "seed": 20261130
     },
     {
       "id": "journey-editorial-000092",
