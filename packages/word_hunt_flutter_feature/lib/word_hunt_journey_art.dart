@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'word_hunt_journey_geometry.dart';
 import 'word_hunt_journey_theme.dart';
 
+part 'word_hunt_fener_art.dart';
+
 /// Presentation only. The base is a vertically seamless, low-frequency tile.
 class JourneyArtKit {
   JourneyArtKit({
@@ -122,14 +124,15 @@ class JourneyArtRegistry {
                   asset.intrinsicSize.height,
                 ],
                 'focalPoint': [asset.focalPoint.x, asset.focalPoint.y],
+                'fit': asset.fit.name,
               },
           ],
         },
     ],
   };
 
-  /// No owner-approved raster assets installed. Never claim raster activation.
-  static final production = JourneyArtRegistry(const []);
+  static final empty = JourneyArtRegistry(const []);
+  static final production = _fenerBurnuArtRegistry();
 }
 
 typedef JourneyArtProvider = ImageProvider Function(JourneyArtAsset asset);

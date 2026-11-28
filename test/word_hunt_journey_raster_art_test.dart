@@ -1,5 +1,5 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,9 +61,21 @@ void main() {
       ..validateForSchedule(JourneyThemeSchedule.production);
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final bundled = manifest.listAssets().toSet();
+    expect(registry.assets, hasLength(13));
     for (final asset in registry.assets) {
       expect(bundled, contains(asset.path));
-      expect((await rootBundle.load(asset.path)).lengthInBytes, greaterThan(0));
+      final data = await rootBundle.load(asset.path);
+      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      expect(sha256.convert(bytes).toString(), asset.sha256, reason: asset.path);
+      final codec = await ui.instantiateImageCodec(bytes);
+      try {
+        final frame = await codec.getNextFrame();
+        expect(frame.image.width, asset.intrinsicSize.width);
+        expect(frame.image.height, asset.intrinsicSize.height);
+        frame.image.dispose();
+      } finally {
+        codec.dispose();
+      }
     }
   });
   testWidgets('raster row/chunk seams share endpoints at 20/21 and 100/101', (
@@ -198,7 +210,7 @@ void main() {
     },
   );
   test(
-    'variants deterministic, not random or save driven; empty production registry',
+    'variants are deterministic and independent of saves',
     () {
       final kit = JourneyArtKit(
         themeId: 'a',
@@ -208,7 +220,7 @@ void main() {
       expect(kit.variant(kit.leftEnvironment, 1)?.path, 'left1');
       expect(kit.variant(kit.leftEnvironment, 4)?.path, 'left1');
       expect(kit.variant(kit.leftEnvironment, 5)?.path, 'left2');
-      expect(JourneyArtRegistry.production['fener_shore_v1'], isNull);
+      expect(JourneyArtRegistry.empty.assets, isEmpty);
       expect(JourneyBackgroundPainter.edgeArtWidth, 28);
     },
   );
@@ -243,7 +255,7 @@ void main() {
             onLevelTap: (_) => taps++,
           ),
         );
-        await tester.pumpWidget(map(null));
+        await tester.pumpWidget(map(JourneyArtRegistry.empty));
         await tester.pumpAndSettle();
         final key = find.byKey(Key('word_hunt_journey_level_$n'));
         final before = tester.getRect(key),

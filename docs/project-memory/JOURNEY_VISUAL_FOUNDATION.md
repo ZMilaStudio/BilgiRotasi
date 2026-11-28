@@ -93,8 +93,8 @@ physical-device aesthetic/readability review remain separate gates.
 
 The raster integration gap above is now addressed by `word_hunt_journey_art.dart`.
 See `JOURNEY_FENER_ART_PACK_SPEC.md` for exact layer/slot/validation/resource
-contracts. The production registry remains empty until actual owner-approved
-raster artwork arrives; the foundation is still fallback, not premium final art.
+contracts. The production registry on the feature branch contains the
+four-band raster candidate. Physical aesthetic acceptance is pending.
 
 
 ## Journey publication and acceptance

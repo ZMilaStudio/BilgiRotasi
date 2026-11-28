@@ -49,6 +49,10 @@ flutter:
     - assets/word_hunt/harbor_segments/segment_02_ui/
     - assets/word_hunt/v5_reference_assets/
     - assets/word_hunt/gokyuzu_adalari/
+    - assets/word_hunt/journey/fener/shore/
+    - assets/word_hunt/journey/fener/cliffs/
+    - assets/word_hunt/journey/fener/approach/
+    - assets/word_hunt/journey/fener/beacon/
 
 
 flutter_launcher_icons:

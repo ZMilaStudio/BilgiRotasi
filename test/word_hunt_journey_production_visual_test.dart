@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_infinite_journey_map_screen.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_background.dart';
+import 'package:word_hunt_flutter_feature/word_hunt_journey_art.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_gameplay_visual.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_geometry.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_theme.dart';
@@ -146,11 +147,29 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox());
     });
-    testWidgets('Fener foundation proof and bounded resources $viewport', (
+    testWidgets('Installed Fener artwork and bounded resources $viewport', (
       tester,
     ) async {
       proof.size(tester, viewport);
       final controller = WordHuntJourneyMapController();
+      // Seed normal Flutter image caching so screenshots represent fully
+      // decoded art and their pixel comparisons are deterministic.
+      await tester.pumpWidget(const MaterialApp(home: Scaffold()));
+      final context = tester.element(find.byType(Scaffold));
+      await tester.runAsync(() async {
+        for (final asset in JourneyArtRegistry.production.assets) {
+          await precacheImage(
+            ResizeImage(
+              AssetImage(asset.path),
+              width: 768,
+              height: 1024,
+              policy: ResizeImagePolicy.fit,
+              allowUpscaling: false,
+            ),
+            context,
+          );
+        }
+      });
       await tester.pumpWidget(
         RepaintBoundary(
           key: const Key('visual_capture'),
@@ -175,7 +194,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      for (final n in [1, 20, 21, 50, 75, 100, 101, 15000]) {
+      for (final n in [1, 20, 21, 50, 51, 75, 76, 100, 101, 15000]) {
         controller.jumpToLevel(n);
         await tester.pumpAndSettle();
         expect(
@@ -186,6 +205,16 @@ void main() {
           find.byType(JourneyChunkBackground).evaluate().length,
           lessThanOrEqualTo(3),
         );
+        expect(
+          find.byKey(const ValueKey('journey_art_missing_fallback')),
+          findsNothing,
+        );
+        if (n <= 101) {
+          expect(
+            find.byKey(const ValueKey('journey_art_raster_active')),
+            findsWidgets,
+          );
+        }
         expect(tester.takeException(), isNull);
         final name =
             'fener_${viewport.width.toInt()}x${viewport.height.toInt()}_L$n';

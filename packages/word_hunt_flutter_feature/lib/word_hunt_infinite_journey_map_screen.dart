@@ -238,6 +238,10 @@ class _JourneyChunk extends StatelessWidget {
   Widget build(BuildContext context) {
     final first = chunk * geometry.levelsPerChunk + 1;
     final last = math.min(count, first + geometry.levelsPerChunk - 1);
+    final registry = artRegistry ??
+        (identical(themeSchedule, JourneyThemeSchedule.production)
+            ? JourneyArtRegistry.production
+            : JourneyArtRegistry.empty);
     return RepaintBoundary(
       child: Stack(
         clipBehavior: Clip.hardEdge,
@@ -255,7 +259,7 @@ class _JourneyChunk extends StatelessWidget {
           if (themeSchedule != null)
             Positioned.fill(
               child: JourneyRasterBackground(
-                registry: artRegistry ?? JourneyArtRegistry.production,
+                registry: registry,
                 provider: artProvider,
                 schedule: themeSchedule!,
                 geometry: geometry,
@@ -277,7 +281,7 @@ class _JourneyChunk extends StatelessWidget {
                       count: count,
                       width: width,
                       schedule: themeSchedule!,
-                      registry: artRegistry ?? JourneyArtRegistry.production,
+                      registry: registry,
                     ),
                   ),
                 ),

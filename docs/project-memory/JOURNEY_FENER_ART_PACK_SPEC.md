@@ -1,9 +1,10 @@
-# Journey raster art installation contract — Phase 2
+# Journey raster art installation contract — Fener Burnu
 
-Status: adapter contract, NOT final artwork or a release. No owner-approved
-Journey raster kit is installed. `JourneyArtRegistry.production` is intentionally
-empty. The existing procedural foundation remains the functional fallback.
-No placeholder/test image is shipping art.
+The feature branch installs the Fener Burnu candidate in
+`JourneyArtRegistry.production`. Its 13 generated and exported WebPs cover
+four atmosphere tiles, one alternating-side terrain per band and all five
+landmarks. The release branch and owner aesthetic acceptance are separate.
+The procedural map remains the fallback for missing art and other biomes.
 
 ## Layer order and identity
 
@@ -21,18 +22,18 @@ map consumes the default registry; tests can inject `MemoryImage` through
 `JourneyArtProvider`. `AssetImage` is the production default. No gameplay,
 frontier, unlock, content publication, migration or legacy-selector change.
 
-## Exact proposed slots (files pending owner artwork)
+## Installed art slots
 
-Root: `assets/word_hunt/journey/fener/`. No files currently claimed present.
+Root: `assets/word_hunt/journey/fener/`. Masters stay outside the Flutter bundle.
 
-| Range | Theme ID | Required base | Left / right terrain slots |
+| Range | Theme ID | Base | Installed terrain |
 | --- | --- | --- | --- |
-| 1–20 | fener_shore_v1 | shore/base.webp | shore/left_01.webp, shore/right_01.webp |
-| 21–50 | fener_cliffs_v1 | cliffs/base.webp | cliffs/left_01.webp, cliffs/right_01.webp |
-| 51–75 | fener_approach_v1 | approach/base.webp | approach/left_01.webp, approach/right_01.webp |
-| 76–100 | fener_beacon_v1 | beacon/base.webp | beacon/left_01.webp, beacon/right_01.webp |
+| 1–20 | fener_shore_v1 | shore/base.webp | shore/left_01.webp |
+| 21–50 | fener_cliffs_v1 | cliffs/base.webp | cliffs/right_01.webp |
+| 51–75 | fener_approach_v1 | approach/base.webp | approach/left_01.webp |
+| 76–100 | fener_beacon_v1 | beacon/base.webp | beacon/right_01.webp |
 
-Optional per-band `atmosphere.webp`; additional numbered side variants supported.
+The opposite side, an optional per-band `atmosphere.webp` and additional numbered side variants can be added after visual review.
 Only the base is required to activate a kit. Landmarks are owned by the band
 containing the ordinal, not by both themes during a transition:
 
@@ -132,12 +133,12 @@ In the debug-only owner entry, open **TEST ARAÇLARI → HARİTA GÖRSEL
 ÖNİZLEME**. The production theme preview starts at L1 and offers L20/L21, L50/L51,
 L75/L76 and L100/L101 stops plus later landmarks and L15000. Scroll through L110 to see the complete
 ten-row blend after L100. This view uses the production theme schedule
-and normal production registry. It shows procedural scenery until kits
-are registered. Every preview ordinal is read-only and offers no gameplay action. The separate 15,000-level synthetic QA
+and normal production registry. Fener uses its registered raster kit,
+including the L100→101 fade to procedural forest. Every preview ordinal is read-only and offers no gameplay action. The separate 15,000-level synthetic QA
 mode retains its own palette and uses an empty raster registry.
 
-On arrival of approved exports, declare the actual leaf directories in
-both app pubspecs (Flutter asset directory entries are non-recursive).
+Declare any new leaf directories in both app pubspecs because Flutter
+asset directory entries are non-recursive.
 Keep the existing standalone asset link. Verify the actual bundle lists
 and inspect the four seams and gameplay readability on a phone at the
 registered crop and scale. PR standalone validation includes the owner
@@ -154,3 +155,12 @@ the band. Register its schedule theme ID and verify the same bundle,
 readability and phone-scale seam checks as Fener. A two-raster crossfade
 uses additive premultiplied weights in an isolated layer so opaque
 partners do not expose the procedural base at mid-transition.
+
+
+The four installed bases are 768×768 lossless WebPs. After export their
+top and bottom edges differed by at most 5/255 in any RGB channel.
+Terrain is 504×896 with transparent vertical edges. Landmark WebPs
+preserve their portrait proportions. Registered dimensions, focal point,
+fit and exact hashes are in `word_hunt_fener_art.dart`. Root CI hashes
+and decodes the actual bundled files and captures the rendered seams.
+Standalone CI independently checks its AssetManifest and bundle.
