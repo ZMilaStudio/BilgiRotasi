@@ -1,7 +1,7 @@
 import 'word_hunt_journey_catalog.dart';
 import 'word_hunt_journey_gameplay_resolver.dart';
+import 'word_hunt_journey_publication.dart';
 import 'word_hunt_models.dart';
-import 'word_hunt_starter_content.dart';
 
 /// Only actual canonical payloads are published; synthetic scale catalogs stay
 /// in QA. Reject gaps/duplicates/missing resolver payloads before booting.
@@ -10,13 +10,14 @@ class ProductionJourneyCatalogFactory {
     Iterable<WordHuntLevelDefinition>? levels,
     JourneyGameplayResolver? resolver,
   }) {
-    final payloads =
-        (levels ?? WordHuntStarterContent.baslangicLimani.levels).toList();
-    final gameplay = resolver ?? JourneyGameplayResolver();
+    final payloads = (levels ?? productionJourneyPayloads).toList();
+    final gameplay = resolver ?? JourneyGameplayResolver(levels: payloads);
     final legacyIds = <String>{};
     for (var i = 0; i < payloads.length; i++) {
       final level = payloads[i];
-      if (level.index != i + 1 || !legacyIds.add(level.id)) {
+      if (level.index != i + 1 ||
+          level.id.trim().isEmpty ||
+          !legacyIds.add(level.id)) {
         throw StateError(
           'Canonical Journey content must be contiguous and unique',
         );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:word_hunt_flutter_feature/word_hunt_journey_art.dart';
+import 'package:word_hunt_flutter_feature/word_hunt_journey_theme.dart';
 import 'package:word_hunt_domain/word_hunt_experience_mode.dart';
 import 'package:kelime_avi_standalone/main.dart';
 import 'package:kelime_avi_standalone/word_hunt_standalone_progress_store.dart';
@@ -21,6 +23,17 @@ class _MemoryPreferences implements WordHuntStandalonePreferences {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('Journey production registry matches the app asset bundle', () async {
+    final registry = JourneyArtRegistry.production
+      ..validateForSchedule(JourneyThemeSchedule.production);
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final bundled = manifest.listAssets().toSet();
+    for (final asset in registry.assets) {
+      expect(bundled, contains(asset.path));
+      expect((await rootBundle.load(asset.path)).lengthInBytes, greaterThan(0));
+    }
+  });
 
   test(
     'standalone bundle contains the nested route and gameplay images',

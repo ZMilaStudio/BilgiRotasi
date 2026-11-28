@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:word_hunt_content/word_hunt_journey_catalog.dart';
-import 'package:word_hunt_content/word_hunt_starter_content.dart';
+import 'package:word_hunt_content/word_hunt_production_journey_catalog.dart';
 import 'package:word_hunt_domain/word_hunt_journey_progress.dart';
 import 'package:word_hunt_domain/word_hunt_journey_save_codec.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_infinite_journey_map_screen.dart';
+import 'package:word_hunt_flutter_feature/word_hunt_journey_art.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_map_state_adapter.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_prototype_shell.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_theme.dart';
@@ -19,28 +20,26 @@ void main() {
   runApp(JourneyOwnerTestApp(repository: JourneyOwnerTestRepository()));
 }
 
-PublishedJourneyCatalog ownerGameplayCatalog() => PublishedJourneyCatalog(
-  levelCount: 15000,
-  publishedLevelCount: WordHuntStarterContent.baslangicLimani.levels.length,
-  metadata: {
-    for (final level in WordHuntStarterContent.baslangicLimani.levels)
-      level.index: JourneyLevelMetadata(
-        gameplayContentId: level.id,
-        challenge: level.index == 20 || level.index == 40,
-        milestone: level.index == 10,
-      ),
-  },
-);
+PublishedJourneyCatalog ownerGameplayCatalog() =>
+    ProductionJourneyCatalogFactory.create();
+
+int get ownerPublishedEndPreset => ownerGameplayCatalog().publishedLevelCount + 1;
+
+List<int> get _ownerFrontierPresets => [
+  1, 10, 20, 31, 40, 41, 63, 85, 87, ownerPublishedEndPreset - 1, ownerPublishedEndPreset,
+];
 
 WordHuntJourneySaveV1 ownerPreset(int frontier) {
-  if (![1, 10, 20, 31, 40, 41].contains(frontier)) {
+  if (!_ownerFrontierPresets.contains(frontier)) {
     throw ArgumentError('Unknown preset');
   }
   return WordHuntJourneySaveV1(
     bestStarsByStableId: {
       for (var n = 1; n < frontier; n++) journeyStableId(n): (n - 1) % 3 + 1,
     },
-    lastViewedLevelId: journeyStableId(frontier == 41 ? 40 : frontier),
+    lastViewedLevelId: journeyStableId(
+      frontier == ownerPublishedEndPreset ? frontier - 1 : frontier,
+    ),
   );
 }
 
@@ -94,17 +93,20 @@ class _OwnerHomeState extends State<_OwnerHome> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const ListTile(
-                title: Text('TEST ARAÇLARI'),
-                subtitle: Text('Yalnız Journey test kaydı • gerçek oyun L1–40'),
+              ListTile(
+                title: const Text('TEST ARAÇLARI'),
+                subtitle: Text(
+                  'Yalnız Journey test kaydı • gerçek oyun '
+                  'L1–${ownerPublishedEndPreset - 1}',
+                ),
               ),
-              for (final frontier in [1, 10, 20, 31, 40, 41])
+              for (final frontier in _ownerFrontierPresets)
                 ListTile(
                   key: Key('journey_preset_$frontier'),
                   title: Text(
                     frontier == 1
                         ? 'FRESH'
-                        : frontier == 41
+                        : frontier == ownerPublishedEndPreset
                         ? 'CONTENT END TEST'
                         : 'L$frontier TEST',
                   ),
@@ -162,7 +164,7 @@ class _OwnerHomeState extends State<_OwnerHome> {
               ),
               ListTile(
                 key: const Key('journey_preview'),
-                title: const Text('HARİTA GÖRSEL ÖNİZLEME • 15.000'),
+                title: const Text('HARİTA GÖRSEL ÖNİZLEME'),
                 subtitle: const Text('Kayıt yazmaz • oyun açmaz'),
                 onTap: () async {
                   WordHuntJourneySaveV1? save;
@@ -260,8 +262,59 @@ class JourneyOwnerVisualPreview extends StatefulWidget {
 
 class _PreviewState extends State<JourneyOwnerVisualPreview> {
   final controller = WordHuntJourneyMapController();
-  int ordinal = 50;
+  static final _syntheticArt = JourneyArtRegistry(const []);
+  static const _productionStops = [
+    1,
+    20,
+    21,
+    40,
+    50,
+    51,
+    75,
+    76,
+    100,
+    101,
+    110,
+    200,
+    250,
+    300,
+    301,
+    400,
+    401,
+    500,
+    1000,
+    2500,
+    5000,
+    10000,
+    15000,
+  ];
+  static const _syntheticStops = [
+    20,
+    21,
+    50,
+    100,
+    101,
+    150,
+    250,
+    350,
+    500,
+    5000,
+    15000,
+  ];
+
+  bool synthetic = false;
+  int ordinal = 1;
   String? telemetry;
+
+  void togglePreview() {
+    setState(() {
+      synthetic = !synthetic;
+      ordinal = synthetic ? 50 : 1;
+      telemetry = null;
+    });
+    controller.jumpToLevel(ordinal);
+  }
+
   void measure() {
     var chunks = 0, nodes = 0, decor = 0;
     void visit(Element element) {
@@ -285,6 +338,8 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
     );
   }
 
+  late final _published = ownerGameplayCatalog();
+
   late final adapter = JourneyMapStateAdapter(
     WordHuntJourneyProgress(
       catalog: PublishedJourneyCatalog(
@@ -298,12 +353,24 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
       save: widget.save,
     ),
   );
+  late final _publishedAdapter = JourneyMapStateAdapter(
+    WordHuntJourneyProgress(catalog: _published, save: widget.save),
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('TEST • GÖRSEL ÖNİZLEME')),
     body: Column(
       children: [
         const Text('Kayıt değişmez • oyun açılmaz'),
+        TextButton(
+          key: const Key('journey_preview_mode'),
+          onPressed: togglePreview,
+          child: Text(
+            synthetic ? 'Fener Burnu’na dön' : '15.000 bölümlük QA haritasını aç',
+          ),
+        ),
+        Text(synthetic ? 'Sentetik QA haritası' : 'Journey tema önizlemesi'),
         TextButton(
           key: const Key('journey_measure'),
           onPressed: measure,
@@ -313,19 +380,9 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
         DropdownButton<int>(
           key: const Key('journey_preview_ordinal'),
           value: ordinal,
-          items: [
-            20,
-            21,
-            50,
-            100,
-            101,
-            150,
-            250,
-            350,
-            500,
-            5000,
-            15000,
-          ].map((n) => DropdownMenuItem(value: n, child: Text('L$n'))).toList(),
+          items: (synthetic ? _syntheticStops : _productionStops)
+              .map((n) => DropdownMenuItem(value: n, child: Text('L$n')))
+              .toList(),
           onChanged: (n) {
             if (n != null) {
               setState(() => ordinal = n);
@@ -337,11 +394,22 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
           child: WordHuntInfiniteJourneyMapScreen(
             publishedLevelCount: 15000,
             initialOrdinal: ordinal,
-            currentOrdinal: adapter.currentOrdinal ?? 40,
+            currentOrdinal: (synthetic ? adapter : _publishedAdapter)
+                    .currentOrdinal ??
+                _published.publishedLevelCount,
             controller: controller,
-            stateForOrdinal: adapter.presentationForOrdinal,
+            stateForOrdinal: synthetic
+                ? adapter.presentationForOrdinal
+                : (n) => n <= _published.publishedLevelCount
+                    ? _publishedAdapter.presentationForOrdinal(n)
+                    : const WordHuntJourneyNodePresentation(
+                        WordHuntJourneyNodeState.locked,
+                      ),
             showContinueControl: false,
-            themeSchedule: JourneyThemeSchedule.synthetic,
+            themeSchedule: synthetic
+                ? JourneyThemeSchedule.synthetic
+                : JourneyThemeSchedule.production,
+            artRegistry: synthetic ? _syntheticArt : null,
           ),
         ),
       ],

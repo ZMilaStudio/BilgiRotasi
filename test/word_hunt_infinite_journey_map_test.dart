@@ -263,6 +263,49 @@ void main() {
       }
     },
   );
+  testWidgets('five-digit challenge node fits at 200% text scale', (
+    tester,
+  ) async {
+    configure(tester, const Size(320, 640));
+    final semantics = tester.ensureSemantics();
+    try {
+      int? tapped;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(2),
+            ),
+            child: child!,
+          ),
+          home: WordHuntInfiniteJourneyMapScreen(
+            publishedLevelCount: 15001,
+            initialOrdinal: 15000,
+            showContinueControl: false,
+            stateForOrdinal: (n) => WordHuntJourneyNodePresentation(
+              n == 15000
+                  ? WordHuntJourneyNodeState.completed3
+                  : WordHuntJourneyNodeState.locked,
+              challenge: true,
+              milestone: true,
+            ),
+            onLevelTap: (n) => tapped = n,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final node = find.byKey(const Key('word_hunt_journey_level_15000'));
+      expect(tester.getSize(node), const Size(68, 68));
+      final data = tester.getSemantics(node).getSemanticsData();
+      expect(data.label, contains('Bölüm 15000, meydan okuma'));
+      expect(data.label, contains('3 yıldız'));
+      await tester.tap(node);
+      expect(tapped, 15000);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
+  });
   testWidgets('pre-attachment jump, callback absence and partial last chunk', (
     tester,
   ) async {
@@ -292,6 +335,9 @@ void main() {
             .hasAction(ui.SemanticsAction.tap),
         isFalse,
       );
+      final semantics = tester.getSemantics(node).getSemanticsData();
+      expect(semantics.label, contains('sıradaki bölüm'));
+      expect(semantics.flagsCollection.isButton, isFalse);
       expect(find.byKey(const Key('word_hunt_journey_level_22')), findsNothing);
       await tester.pumpWidget(const SizedBox());
       controller.jumpToLevel(1);

@@ -9,6 +9,15 @@ on:
       - 'packages/word_hunt_flutter_feature/**'
       - 'packages/word_hunt_content/**'
       - 'packages/word_hunt_domain/**'
+      - 'test/word_hunt_journey_*.dart'
+      - 'test/word_hunt_production_journey_integration_test.dart'
+      - 'test/word_hunt_infinite_journey_map_test.dart'
+      - 'test/word_hunt_gameplay_readability_contract_test.dart'
+      - 'assets/word_hunt/journey/**'
+      - 'pubspec.yaml'
+      - 'tools/word_hunt_journey_*'
+      - 'tools/word_hunt_batch_generator.py'
+      - 'tools/tests/test_word_hunt_journey_content.py'
       - '.github/workflows/kelime_avi_standalone_validation.yml'
   workflow_dispatch:
 
@@ -64,6 +73,75 @@ jobs:
           grep -Fq 'namespace = "com.zmilastudio.kelimeavi"' "$gradle"
           grep -Fq 'applicationId = "com.zmilastudio.kelimeavi"' "$gradle"
 
+      - name: Journey production ve uzun harita testleri
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter pub get
+          mkdir -p "$RUNNER_TEMP/journey-visual-proof"
+          export JOURNEY_VISUAL_PROOF_DIR="$RUNNER_TEMP/journey-visual-proof"
+          sdk="$(dirname "$(dirname "$(readlink -f "$(command -v flutter)")")")"
+          fonts="$sdk/bin/cache/artifacts/material_fonts"
+          roboto="$(find "$fonts" -iname roboto-regular.ttf -print -quit 2>/dev/null || true)"
+          icons="$(find "$fonts" -iname materialicons-regular.otf -print -quit 2>/dev/null || true)"
+          if [[ -n "$roboto" && -n "$icons" ]]; then
+            export JOURNEY_VISUAL_FONT_DIR="$RUNNER_TEMP/journey-fonts"
+            mkdir -p "$JOURNEY_VISUAL_FONT_DIR"
+            cp "$roboto" "$JOURNEY_VISUAL_FONT_DIR/roboto-regular.ttf"
+            cp "$icons" "$JOURNEY_VISUAL_FONT_DIR/materialicons-regular.otf"
+          fi
+          flutter test --no-pub --concurrency=2 \
+            test/word_hunt_journey_*.dart \
+            test/word_hunt_production_journey_integration_test.dart \
+            test/word_hunt_infinite_journey_map_test.dart \
+            test/word_hunt_gameplay_readability_contract_test.dart
+
+      - name: Journey içerik hattı ve yayın sınırı
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools/tests
+          mkdir -p "$RUNNER_TEMP/journey-content"
+          dart run tools/word_hunt_journey_publication_lock.dart \
+            > "$RUNNER_TEMP/journey-content/published.json"
+          python3 -m tools.word_hunt_journey_content \
+            --published "$RUNNER_TEMP/journey-content/published.json"
+          python3 -m tools.word_hunt_journey_content \
+            --published "$RUNNER_TEMP/journey-content/published.json" \
+            --verify-installed tools/word_hunt_journey_editorial_63_86.json \
+            --vocabulary-lock tools/word_hunt_production_corpus.lock.json
+          python3 -m tools.word_hunt_journey_content \
+            --published "$RUNNER_TEMP/journey-content/published.json" \
+            --verify-installed tools/word_hunt_journey_editorial_87_93.json \
+            --vocabulary-lock tools/word_hunt_production_corpus.lock.json
+
+      - name: Journey yayın girdisini sakla
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 231
+        uses: actions/upload-artifact@v4
+        with:
+          name: Journey-published-prefix-${{ env.VALIDATION_SHA }}
+          path: ${{ runner.temp }}/journey-content/published.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Journey owner inceleme PDF'sini hazırla
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 231
+        shell: bash
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 tools/journey_visual_contact_sheet.py "$RUNNER_TEMP/journey-visual-proof"
+
+      - name: Journey harita çizimlerini sakla
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 231
+        uses: actions/upload-artifact@v4
+        with:
+          name: Journey-widget-visuals-${{ env.VALIDATION_SHA }}
+          path: |
+            ${{ runner.temp }}/journey-visual-proof/*.png
+            ${{ runner.temp }}/journey-visual-proof/Journey-Owner-Contact-Sheet.pdf
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Standalone bağımlılıklarını çöz
         working-directory: apps/kelime_avi_standalone
         run: flutter pub get
@@ -88,3 +166,44 @@ jobs:
           apk="build/app/outputs/flutter-apk/app-debug.apk"
           test -s "$apk"
           sha256sum "$apk"
+
+
+      - name: Journey owner debug APK üret
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.number == 231 &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.head_ref == 'feat/kelime-avi-journey-visual-foundation'
+        working-directory: apps/kelime_avi_standalone
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$VALIDATION_SHA"
+          flutter build apk --debug --no-pub --target lib/journey_owner_test_main.dart
+          apk=build/app/outputs/flutter-apk/app-debug.apk
+          test -s "$apk"
+          delivery="$RUNNER_TEMP/journey-owner"
+          mkdir -p "$delivery"
+          cp "$apk" "$delivery/KelimeAvi-Journey-Owner-Debug.apk"
+          printf '%s\n' "$VALIDATION_SHA" > "$delivery/HEAD_SHA.txt"
+          apkanalyzer="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/cmdline-tools" -name apkanalyzer -type f | sort -V | tail -1)"
+          package="$("$apkanalyzer" manifest application-id "$apk")"
+          test "$package" = com.zmilastudio.kelimeavi
+          printf 'package=%s\ncommit=%s\nrun=%s\nattempt=%s\ntarget=%s\n' \
+            "$package" "$VALIDATION_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            lib/journey_owner_test_main.dart > "$delivery/BUILD_PROVENANCE.txt"
+          cd "$delivery"
+          sha256sum KelimeAvi-Journey-Owner-Debug.apk | tee SHA256.txt
+
+      - name: Journey owner debug kanıtını sakla
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.number == 231 &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.head_ref == 'feat/kelime-avi-journey-visual-foundation'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Journey-owner-debug-${{ env.VALIDATION_SHA }}
+          path: ${{ runner.temp }}/journey-owner/
+          if-no-files-found: error
+          retention-days: 14

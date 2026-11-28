@@ -58,6 +58,11 @@ def require_home(root):
                for n in root.iter("node")), "Not fresh Journey home"
 
 
+def require_map(root):
+    control(root, "BÖLÜME GİT")
+    control(root, "Bölüm 1, açık")
+
+
 def require_gameplay(root):
     # Canonical real L1 targets, not map labels or a synthetic level screen.
     for word in ("KALEM", "MASA", "OYUN", "ROTA", "BİLGİ", "SİLGİ"):
@@ -116,18 +121,18 @@ def main():
         wait_for_process()
         home = capture("01_home", require_home)
         tap(home, "DEVAM ET")
-        def require_map(root):
-            control(root, "BÖLÜME GİT")
-            control(root, "Bölüm 1, açık")
         route = capture("02_map", require_map)
         tap(route, "Bölüm 1, açık")
         capture("03_real_l1", require_gameplay)
-        assert adb("shell", "pidof", PACKAGE).strip(), "App process died"
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        capture("04_back_to_map", require_map)
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        capture("05_back_to_home", require_home)
     finally:
         log = adb("logcat", "-d")
         (REPORTS / "logcat.txt").write_text(log, encoding="utf-8")
         require_clean_log(log)
-    (REPORTS / "PASS.txt").write_text("Real default Journey home/map/L1 PASS\n", encoding="utf-8")
+    (REPORTS / "PASS.txt").write_text("Real default Journey home/map/L1/Android back PASS\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

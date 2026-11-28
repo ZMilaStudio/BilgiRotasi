@@ -594,7 +594,12 @@ def _normalize_info_cards(value: Any, label: str) -> list[str]:
     return out
 
 
-def normalize_manifest(data: dict[str, Any], lock: SourceLock) -> dict[str, Any]:
+def normalize_manifest(
+    data: dict[str, Any],
+    lock: SourceLock | ProductionCorpusLock | None,
+    *,
+    journey: bool = False,
+) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise FactoryError("manifest object olmalı")
     if data.get("schemaVersion") != INPUT_SCHEMA_VERSION:
@@ -611,6 +616,7 @@ def normalize_manifest(data: dict[str, Any], lock: SourceLock) -> dict[str, Any]
     seen_route_ids: set[str] = set()
     seen_level_ids: set[str] = set()
     routes_out: list[dict[str, Any]] = []
+    allowed_routes = {"journey"} if journey else lock.routes
     for route_raw in routes_raw:
         if not isinstance(route_raw, dict):
             raise FactoryError("route object olmalı")
@@ -620,7 +626,7 @@ def normalize_manifest(data: dict[str, Any], lock: SourceLock) -> dict[str, Any]
         route_id = route_raw.get("routeId")
         if not isinstance(route_id, str) or not route_id or route_id.strip() != route_id:
             raise FactoryError(f"missing/invalid routeId: {route_id!r}")
-        if route_id not in lock.routes:
+        if route_id not in allowed_routes:
             raise FactoryError(f"unknown production routeId: {route_id}")
         if route_id in seen_route_ids:
             raise FactoryError(f"duplicate routeId in manifest: {route_id}")
@@ -648,7 +654,9 @@ def normalize_manifest(data: dict[str, Any], lock: SourceLock) -> dict[str, Any]
                 raise FactoryError(f"duplicate level id: {level_id}")
             seen_level_ids.add(level_id)
             index = _require_int(level_raw.get("index"), f"{route_id}/{level_id}.index")
-            if index < 11 or index > 100:
+            if journey and index < 1:
+                raise FactoryError(f"{level_id}: Journey ordinal must be positive")
+            if not journey and not 11 <= index <= 100:
                 raise FactoryError(f"{route_id}/{level_id}: candidate index {index} outside 11..100")
             if index in seen_indexes:
                 raise FactoryError(f"{route_id}: duplicate candidate index {index}")
@@ -656,9 +664,11 @@ def normalize_manifest(data: dict[str, Any], lock: SourceLock) -> dict[str, Any]
             level_type = level_raw.get("type")
             if level_type not in LEVEL_TYPES:
                 raise FactoryError(f"{route_id}/{level_id}: invalid type={level_type!r}")
-            if index < 100 and level_type == "routeFinal":
+            if journey and level_type == "routeFinal":
+                raise FactoryError(f"{level_id}: Journey has no route final")
+            if not journey and index < 100 and level_type == "routeFinal":
                 raise FactoryError(f"{route_id}/{level_id}: routeFinal forbidden before L100")
-            if index == 100 and level_type != "routeFinal":
+            if not journey and index == 100 and level_type != "routeFinal":
                 raise FactoryError(f"{route_id}/{level_id}: L100 must use routeFinal")
 
             if "targetWords" not in level_raw or not isinstance(level_raw["targetWords"], list):

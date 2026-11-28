@@ -1,13 +1,13 @@
 import 'package:word_hunt_domain/word_hunt_journey_catalog_contract.dart';
 import 'word_hunt_models.dart';
-import 'word_hunt_starter_content.dart';
+import 'word_hunt_journey_publication.dart';
 
 /// Only real canonical payloads. Publication/access remain catalog/progress
 /// concerns; neither a synthetic published record nor a theme creates content.
 class JourneyGameplayResolver {
-  JourneyGameplayResolver()
+  JourneyGameplayResolver({Iterable<WordHuntLevelDefinition>? levels})
     : _levels = Map.unmodifiable({
-        for (final level in WordHuntStarterContent.baslangicLimani.levels)
+        for (final level in levels ?? productionJourneyPayloads)
           journeyStableId(level.index): level,
       });
   final Map<String, WordHuntLevelDefinition> _levels;

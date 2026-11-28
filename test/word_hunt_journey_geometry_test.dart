@@ -20,6 +20,23 @@ void main() {
     }
   });
 
+  test('tangents match at nodes and edges stay monotonic in Y', () {
+    for (final width in [360.0, 412.0]) {
+      for (var n = 1; n < 15000; n++) {
+        final curve = geometry.curveForEdge(n, width);
+        expect(curve.start, geometry.globalCenterForOrdinal(n, width));
+        expect(curve.end, geometry.globalCenterForOrdinal(n + 1, width));
+        expect(curve.start.dy, lessThan(curve.control1.dy));
+        expect(curve.control1.dy, lessThan(curve.control2.dy));
+        expect(curve.control2.dy, lessThan(curve.end.dy));
+        final next = geometry.curveForEdge(n + 1, width);
+        final left = curve.end - curve.control2;
+        final right = next.control1 - next.start;
+        expect((left - right).distance, lessThan(1e-7));
+      }
+    }
+  });
+
   test('every seam has one incoming and outgoing half of the same cubic', () {
     for (var boundary = 20; boundary < 15000; boundary += 20) {
       final chunk = boundary ~/ 20 - 1;

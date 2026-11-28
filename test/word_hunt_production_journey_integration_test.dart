@@ -3,10 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:word_hunt_content/word_hunt_production_journey_catalog.dart';
 import 'package:word_hunt_content/word_hunt_journey_gameplay_resolver.dart';
 import 'package:word_hunt_content/word_hunt_starter_content.dart';
+import 'package:word_hunt_content/word_hunt_models.dart';
+import 'package:word_hunt_content/word_hunt_journey_publication.dart';
 import 'package:word_hunt_domain/word_hunt_experience_mode.dart';
 import 'package:word_hunt_domain/word_hunt_journey_progress.dart';
 import 'package:word_hunt_domain/word_hunt_journey_catalog_contract.dart';
 import 'package:word_hunt_domain/word_hunt_progress_codec.dart';
+import 'package:word_hunt_domain/word_hunt_path.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_feature_entry_screen.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_feature_host.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_prototype_shell.dart';
@@ -18,6 +21,7 @@ import '../apps/kelime_avi_standalone/lib/journey_owner_test_store.dart'
     as owner;
 import '../apps/kelime_avi_standalone/lib/word_hunt_production_journey_store.dart';
 import '../apps/kelime_avi_standalone/lib/word_hunt_standalone_progress_store.dart';
+import 'support/word_hunt_canonical_paths.dart';
 import 'word_hunt_journey_owner_runtime_test.dart' as owner;
 import 'word_hunt_journey_real_gameplay_flow_test.dart' as real;
 
@@ -71,7 +75,7 @@ void main() {
     () {
       final catalog = ProductionJourneyCatalogFactory.create();
       final resolver = JourneyGameplayResolver();
-      expect(catalog.publishedLevelCount, levels.length);
+      expect(catalog.publishedLevelCount, productionJourneyPayloads.length);
       final ids = <String>{};
       for (final level in levels) {
         final record = catalog.recordForOrdinal(level.index)!;
@@ -86,7 +90,7 @@ void main() {
           same(levels[n - 1]),
         );
       }
-      expect(catalog.recordForOrdinal(levels.length + 1), isNull);
+      expect(catalog.recordForOrdinal(catalog.publishedLevelCount + 1), isNull);
       expect(
         () => ProductionJourneyCatalogFactory.create(levels: [levels[1]]),
         throwsStateError,
@@ -105,6 +109,93 @@ void main() {
       );
     },
   );
+  test('an appended reviewed payload resolves without a legacy route change', () {
+    final first = levels.first;
+    final appended = WordHuntLevelDefinition(
+      id: 'test-journey-append',
+      routeId: first.routeId,
+      index: levels.length + 1,
+      type: first.type,
+      grid: first.grid,
+      targetWords: first.targetWords,
+      starRules: first.starRules,
+    );
+    final payloads = [...levels, appended];
+    final resolver = JourneyGameplayResolver(levels: payloads);
+    final catalog = ProductionJourneyCatalogFactory.create(
+      levels: payloads,
+      resolver: resolver,
+    );
+    expect(catalog.publishedLevelCount, levels.length + 1);
+    expect(resolver.resolve(catalog.lastPublished!), same(appended));
+    expect(catalog.lastPublished!.stableId, journeyStableId(levels.length + 1));
+    expect(ProductionJourneyCatalogFactory.create().publishedLevelCount, 93);
+  });
+  test('published L41–93 have unique words and one path per answer', () {
+    final cards = productionJourneyInfoCards.map((card) => card.id).toSet();
+    final words = <String>{};
+    final grids = <String>{};
+    for (final level in productionJourneyPayloads) {
+      expect(grids.add(level.grid.join('\n')), isTrue, reason: level.id);
+      expect(level.infoCardIds.every(cards.contains), isTrue, reason: level.id);
+      for (final word in [...level.targetWords, ...level.bonusWords]) {
+        expect(words.add(WordHuntPathEngine.normalizeWord(word)), isTrue, reason: '${level.id}: $word');
+        if (level.index > 40) expect(canonicalPath(level, word), isNotEmpty);
+      }
+    }
+    expect(productionJourneyPayloads[43].type, WordHuntLevelType.challenge);
+    expect(productionJourneyPayloads[43].timeLimitSeconds, 60);
+    for (final ordinal in [70, 75, 85]) {
+      final level = productionJourneyPayloads[ordinal - 1];
+      expect(level.type, WordHuntLevelType.challenge);
+      expect(level.timeLimitSeconds, 60);
+    }
+  });
+  testWidgets('existing L40 clear opens real L41 with no save migration', (
+    tester,
+  ) async {
+    final prefs = TrackedPreferences();
+    final repo = WordHuntProductionJourneyRepository(preferences: prefs);
+    await repo.save(owner.ownerPreset(41));
+    await tester.pumpWidget(KelimeAviStandaloneApp(journeyRepository: repo));
+    await tester.pumpAndSettle();
+    expect(find.text('Bölüm 41'), findsOneWidget);
+    await owner.press(tester, 'journey_home_continue');
+    await owner.press(tester, 'word_hunt_journey_level_41');
+    final level = productionJourneyPayloads[40];
+    expect(
+      tester.widget<WordHuntLevelProductionScreen>(
+        find.byType(WordHuntLevelProductionScreen),
+      ).level,
+      same(level),
+    );
+    await real.solve(tester, level, bonus: true);
+    expect((await repo.load())!.isCompleted(journeyStableId(41)), isTrue);
+    expect(find.textContaining('Sıradaki bölüm: 42.'), findsOneWidget);
+  });
+  testWidgets('unreadable save stays intact and retries without writing', (
+    tester,
+  ) async {
+    final prefs = TrackedPreferences();
+    const key = WordHuntProductionJourneyRepository.key;
+    prefs.values[key] = '{"schemaVersion":999}';
+    await tester.pumpWidget(
+      KelimeAviStandaloneApp(
+        journeyRepository: WordHuntProductionJourneyRepository(
+          preferences: prefs,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Kayıt yüklenemedi. Kaydın değiştirilmedi.'), findsOneWidget);
+    expect(find.byKey(const Key('journey_home_continue')), findsNothing);
+    await tester.tap(find.text('TEKRAR DENE'));
+    await tester.pumpAndSettle();
+    expect(prefs.reads, [key, key]);
+    expect(prefs.values[key], '{"schemaVersion":999}');
+    expect(prefs.writes, isEmpty);
+    expect(prefs.removals, isEmpty);
+  });
   test(
     'production, owner and legacy namespaces remain isolated and reconstruct',
     () async {
@@ -214,6 +305,13 @@ void main() {
       await real.solve(tester, levels.first, bonus: true);
       expect(find.byType(WordHuntLevelProductionScreen), findsNothing);
       expect(
+        find.text(
+          'Bölüm 1 tamamlandı. 3 yıldız, '
+          '${levels.first.bonusWords.length} bonus. Sıradaki bölüm: 2.',
+        ),
+        findsOneWidget,
+      );
+      expect(
         find.byKey(const Key('word_hunt_journey_level_2')),
         findsOneWidget,
       );
@@ -281,7 +379,7 @@ void main() {
       );
       await WordHuntProductionJourneyRepository(
         preferences: prefs,
-      ).save(owner.ownerPreset(41));
+      ).save(owner.ownerPreset(owner.ownerPublishedEndPreset));
       await boot();
       await owner.press(tester, 'journey_home_continue');
       expect(

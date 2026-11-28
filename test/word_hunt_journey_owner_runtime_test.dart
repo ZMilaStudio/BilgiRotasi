@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:word_hunt_content/word_hunt_journey_catalog.dart';
 import 'package:word_hunt_content/word_hunt_starter_content.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_prototype_shell.dart';
+import 'package:word_hunt_flutter_feature/word_hunt_journey_theme.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_infinite_journey_map_screen.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_screens.dart';
 import '../apps/kelime_avi_standalone/lib/journey_owner_test_main.dart';
@@ -54,7 +55,7 @@ void main() {
       expect(first.load, throwsFormatException);
     },
   );
-  for (final frontier in [1, 10, 20, 31, 40, 41]) {
+  for (final frontier in [1, 10, 20, 31, 40, 41, 63, 85, 87, ownerPublishedEndPreset - 1, ownerPublishedEndPreset]) {
     test('preset $frontier creates genuine Save v1 completed states', () {
       final seed = ownerPreset(frontier);
       expect(seed.bestStarsByStableId.length, frontier - 1);
@@ -81,7 +82,7 @@ void main() {
         find.byType(WordHuntJourneyPrototypeShell),
       );
       expect(shell.syntheticProof, isFalse);
-      expect(shell.catalog.publishedLevelCount, 40);
+      expect(shell.catalog.publishedLevelCount, 93);
       await press(tester, 'journey_home_continue');
       await press(tester, 'word_hunt_journey_level_1');
       expect(find.byType(WordHuntLevelProductionScreen), findsOneWidget);
@@ -148,8 +149,8 @@ void main() {
     expect(find.text('Bölüm 1'), findsOneWidget);
     expect(prefs.values['legacy_schema3'], 'keep');
     await press(tester, 'journey_test_tools');
-    await tester.ensureVisible(find.byKey(const Key('journey_preset_41')));
-    await press(tester, 'journey_preset_41');
+    await tester.ensureVisible(find.byKey(Key('journey_preset_$ownerPublishedEndPreset')));
+    await press(tester, 'journey_preset_$ownerPublishedEndPreset');
     await press(tester, 'journey_test_confirm');
     await press(tester, 'journey_home_continue');
     expect(
@@ -158,7 +159,7 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets('preview 15k has no launch callback and no save mutation', (
+  testWidgets('Fener and synthetic previews do not launch levels or write saves', (
     tester,
   ) async {
     final prefs = OwnerPreferencesSpy();
@@ -171,15 +172,38 @@ void main() {
     await press(tester, 'journey_test_tools');
     await tester.ensureVisible(find.byKey(const Key('journey_preview')));
     await press(tester, 'journey_preview');
-    final map = tester.widget<WordHuntInfiniteJourneyMapScreen>(
+    WordHuntInfiniteJourneyMapScreen previewMap() => tester.widget(
       find.byType(WordHuntInfiniteJourneyMapScreen),
     );
-    expect(map.publishedLevelCount, 15000);
-    expect(map.onLevelTap, isNull);
-    map.controller!.jumpToLevel(15000);
+
+    expect(previewMap().themeSchedule, same(JourneyThemeSchedule.production));
+    expect(previewMap().artRegistry, isNull);
+    expect(previewMap().initialOrdinal, 1);
+    expect(previewMap().publishedLevelCount, 15000);
+    expect(previewMap().onLevelTap, isNull);
+    final stops = tester.widget<DropdownButton<int>>(
+      find.byKey(const Key('journey_preview_ordinal')),
+    );
+    expect(stops.items!.map((item) => item.value), [
+      1, 20, 21, 40, 50, 51, 75, 76, 100, 101, 110, 200, 250, 300, 301, 400, 401, 500, 1000, 2500, 5000, 10000, 15000,
+    ]);
+    stops.onChanged!(101);
+    await tester.pumpAndSettle();
+    expect(previewMap().initialOrdinal, 101);
+
+    await press(tester, 'journey_preview_mode');
+    expect(previewMap().themeSchedule, same(JourneyThemeSchedule.synthetic));
+    expect(previewMap().artRegistry!.installationManifest()['kits'], isEmpty);
+    expect(previewMap().publishedLevelCount, 15000);
+    expect(previewMap().onLevelTap, isNull);
+    previewMap().controller!.jumpToLevel(15000);
     await tester.pumpAndSettle();
     await press(tester, 'journey_measure');
     expect(find.textContaining('Monteli chunk:'), findsOneWidget);
+    await press(tester, 'journey_preview_mode');
+    expect(previewMap().themeSchedule, same(JourneyThemeSchedule.production));
+    expect(previewMap().initialOrdinal, 1);
+    expect(find.textContaining('Monteli chunk:'), findsNothing);
     expect(prefs.writes, isEmpty);
     expect(prefs.removals, isEmpty);
     expect(find.byType(WordHuntLevelProductionScreen), findsNothing);
@@ -209,7 +233,7 @@ void main() {
       await press(tester, 'journey_go_to');
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);
       addTearDown(tester.view.resetViewInsets);
-      for (final input in ['0', '2', '41']) {
+      for (final input in ['0', '2', '$ownerPublishedEndPreset']) {
         await tester.enterText(
           find.byKey(const Key('journey_ordinal_input')),
           input,

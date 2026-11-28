@@ -67,6 +67,14 @@ flutter:
     - assets/word_hunt/harbor_segments/segment_02_ui/
     - assets/word_hunt/v5_reference_assets/
     - assets/word_hunt/gokyuzu_adalari/
+    - assets/word_hunt/journey/fener/shore/
+    - assets/word_hunt/journey/fener/cliffs/
+    - assets/word_hunt/journey/fener/approach/
+    - assets/word_hunt/journey/fener/beacon/
+    - assets/word_hunt/journey/biomes/forest/
+    - assets/word_hunt/journey/biomes/sky/
+    - assets/word_hunt/journey/biomes/night/
+    - assets/word_hunt/journey/biomes/coast/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
