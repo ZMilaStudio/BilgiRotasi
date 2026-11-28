@@ -110,6 +110,10 @@ jobs:
             --published "$RUNNER_TEMP/journey-content/published.json" \
             --verify-installed tools/word_hunt_journey_editorial_63_86.json \
             --vocabulary-lock tools/word_hunt_production_corpus.lock.json
+          python3 -m tools.word_hunt_journey_content \
+            --published "$RUNNER_TEMP/journey-content/published.json" \
+            --verify-installed tools/word_hunt_journey_editorial_87_93.json \
+            --vocabulary-lock tools/word_hunt_production_corpus.lock.json
 
       - name: Journey yayın girdisini sakla
         if: github.event_name == 'pull_request' && github.event.pull_request.number == 231
@@ -173,8 +177,14 @@ jobs:
           mkdir -p "$delivery"
           cp "$apk" "$delivery/KelimeAvi-Journey-Owner-Debug.apk"
           printf '%s\n' "$VALIDATION_SHA" > "$delivery/HEAD_SHA.txt"
+          apkanalyzer="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/cmdline-tools" -name apkanalyzer -type f | sort -V | tail -1)"
+          package="$("$apkanalyzer" manifest application-id "$apk")"
+          test "$package" = com.zmilastudio.kelimeavi
+          printf 'package=%s\ncommit=%s\nrun=%s\nattempt=%s\ntarget=%s\n' \
+            "$package" "$VALIDATION_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            lib/journey_owner_test_main.dart > "$delivery/BUILD_PROVENANCE.txt"
           cd "$delivery"
-          sha256sum KelimeAvi-Journey-Owner-Debug.apk > SHA256.txt
+          sha256sum KelimeAvi-Journey-Owner-Debug.apk | tee SHA256.txt
 
       - name: Journey owner debug kanıtını sakla
         if: >-

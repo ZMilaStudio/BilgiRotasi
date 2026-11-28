@@ -129,9 +129,9 @@ void main() {
     expect(catalog.publishedLevelCount, levels.length + 1);
     expect(resolver.resolve(catalog.lastPublished!), same(appended));
     expect(catalog.lastPublished!.stableId, journeyStableId(levels.length + 1));
-    expect(ProductionJourneyCatalogFactory.create().publishedLevelCount, 86);
+    expect(ProductionJourneyCatalogFactory.create().publishedLevelCount, 93);
   });
-  test('published L41–86 have unique words and one path per answer', () {
+  test('published L41–93 have unique words and one path per answer', () {
     final cards = productionJourneyInfoCards.map((card) => card.id).toSet();
     final words = <String>{};
     final grids = <String>{};

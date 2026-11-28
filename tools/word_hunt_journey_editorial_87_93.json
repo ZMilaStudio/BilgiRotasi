@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261129,
+  "sourceReference": "tools/word_hunt_production_corpus.lock.json · published legacy vocabulary · Journey editorial L87–93",
+  "levels": [
+    {
+      "id": "journey-editorial-000087",
+      "index": 87,
+      "type": "normal",
+      "targetWords": [
+        "ALEV",
+        "DUMAN",
+        "ŞULE",
+        "ILIK",
+        "ISLAK"
+      ],
+      "bonusWords": [
+        "MEVSİM"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000088",
+      "index": 88,
+      "type": "normal",
+      "targetWords": [
+        "CANLI",
+        "DAL",
+        "GÖVDE",
+        "KÖK",
+        "LALE"
+      ],
+      "bonusWords": [
+        "YAŞAM"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000089",
+      "index": 89,
+      "type": "normal",
+      "targetWords": [
+        "KUŞ",
+        "TÜY",
+        "GÖKLER",
+        "GÖKSEL",
+        "USTURLAP"
+      ],
+      "bonusWords": [],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000090",
+      "index": 90,
+      "type": "normal",
+      "targetWords": [
+        "DENGE",
+        "DOĞU",
+        "DÖNÜŞ",
+        "KONUM",
+        "YÖN"
+      ],
+      "bonusWords": [
+        "KÜRE"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000091",
+      "index": 91,
+      "type": "normal",
+      "targetWords": [
+        "HAZNE",
+        "KİLİT",
+        "SÜRGÜ",
+        "ŞEBEKE",
+        "SIĞINAK"
+      ],
+      "bonusWords": [
+        "YERALTI"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000092",
+      "index": 92,
+      "type": "normal",
+      "targetWords": [
+        "GİZLİ",
+        "KADİM",
+        "SIRLAR",
+        "SİMGE",
+        "TAŞ"
+      ],
+      "bonusWords": [
+        "KAYA"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000093",
+      "index": 93,
+      "type": "normal",
+      "targetWords": [
+        "BİRLİK",
+        "GÖRKEM",
+        "MEYDAN",
+        "TAHT",
+        "ZAFER"
+      ],
+      "bonusWords": [
+        "YÜZÜK"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    }
+  ]
+}

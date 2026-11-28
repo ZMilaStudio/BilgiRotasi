@@ -449,6 +449,13 @@ class _WordHuntGameplaySceneBackgroundState
         fit: scene.fit,
         alignment: scene.alignment,
         filterQuality: FilterQuality.high,
+        frameBuilder: (context, child, frame, synchronous) {
+          if (frame == null && !synchronous) return child;
+          return KeyedSubtree(
+            key: ValueKey('word_hunt_scene_ready_${scene.id}'),
+            child: child,
+          );
+        },
       );
     } else {
       image = FutureBuilder<Uint8List>(

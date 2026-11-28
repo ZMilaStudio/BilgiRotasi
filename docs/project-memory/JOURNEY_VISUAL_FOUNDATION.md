@@ -158,3 +158,23 @@ past L100 without a route final, and emits a candidate artifact with
 publication/source digests. The artifact is review input. Reviewed
 payloads append to the production list and go through the same
 regression suite before publication.
+
+### Final acceptance revision
+
+Gameplay selects the current Journey kit's atmosphere as its scene.
+The two-size proof awaits a decoded frame in the production widget and
+captures initial, selected, found and finish-ready states. Gameplay
+plates remain opaque and the accent used for found words meets the same
+4.5:1 threshold. Terrain uses a stable bank flip, size and vertical
+offset per four-row group. All four repeating biomes have transparent
+terrain. Prestige landmarks span the outer bank above the terrain.
+The L100 lighthouse has a localized amber halo.
+
+Editorial L87–93 append seven 8×8 boards using 41 additional words from
+the locked production vocabulary. Both editorial batches are
+reproduced by CI from the exported runtime publication prefix. Eight
+unused words still fit the compiler alphabet but do not form further
+editorially coherent boards at the same quality bar. The ninth
+remaining spelling, RÜZGÂR, requires a character outside this compiler's
+alphabet and overlaps an existing answer variant. L94 requires a new
+approved editorial batch in the schema above.

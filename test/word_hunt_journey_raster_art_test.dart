@@ -61,7 +61,7 @@ void main() {
       ..validateForSchedule(JourneyThemeSchedule.production);
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final bundled = manifest.listAssets().toSet();
-    expect(registry.assets, hasLength(20));
+    expect(registry.assets, hasLength(24));
     for (final asset in registry.assets) {
       expect(bundled, contains(asset.path));
       final data = await rootBundle.load(asset.path);

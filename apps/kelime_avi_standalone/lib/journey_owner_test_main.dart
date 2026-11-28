@@ -26,7 +26,7 @@ PublishedJourneyCatalog ownerGameplayCatalog() =>
 int get ownerPublishedEndPreset => ownerGameplayCatalog().publishedLevelCount + 1;
 
 List<int> get _ownerFrontierPresets => [
-  1, 10, 20, 31, 40, 41, 63, 85, ownerPublishedEndPreset,
+  1, 10, 20, 31, 40, 41, 63, 85, 87, ownerPublishedEndPreset - 1, ownerPublishedEndPreset,
 ];
 
 WordHuntJourneySaveV1 ownerPreset(int frontier) {
@@ -275,11 +275,17 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
     100,
     101,
     110,
+    200,
     250,
+    300,
     301,
+    400,
     401,
     500,
     1000,
+    2500,
+    5000,
+    10000,
     15000,
   ];
   static const _syntheticStops = [

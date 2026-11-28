@@ -397,27 +397,43 @@ class JourneyRasterPainter extends CustomPainter {
         void side(JourneyArtAsset? asset, bool right) {
           final image = asset == null ? null : images[asset.path];
           if (image == null) return;
-          final w = width * kit.environmentWidthFraction;
-          final group = (n - 1) ~/ 4 * 4 + 1;
+          final block = (n - 1) ~/ 4;
+          final group = block * 4 + 1;
+          final seed = (block * 48271) % 65521;
+          final mirrored = seed % 5 >= 2;
+          final onRight = mirrored ? !right : right;
+          final w = width * kit.environmentWidthFraction *
+              (.68 + (seed % 7) * .055);
+          final height = (2.15 + (seed % 4) * .25) * geometry.rowPitch;
+          final offset = (seed % 6) * .17 * geometry.rowPitch;
+          final left = onRight ? width - w : 0.0;
+          canvas.save();
+          if (mirrored) {
+            canvas.translate(2 * left + w, 0);
+            canvas.scale(-1, 1);
+          }
           paintImage(
             canvas: canvas,
             rect: Rect.fromLTWH(
-              right ? width - w : 0,
-              (group - first) * geometry.rowPitch,
+              left,
+              (group - first) * geometry.rowPitch + offset,
               w,
-              4 * geometry.rowPitch,
+              height,
             ),
             image: image,
             fit: asset!.fit,
             alignment: asset.focalPoint,
           );
+          canvas.restore();
         }
 
         side(kit.variant(kit.leftEnvironment, n), false);
         side(kit.variant(kit.rightEnvironment, n), true);
         if (kit.atmosphereOverlay != null) tile(kit.atmosphereOverlay!);
         final landmark = kit.landmarkAssets[n];
-        if (id == schedule.themeForOrdinal(n).id && landmark != null) {
+        if (id == schedule.themeForOrdinal(n).id &&
+            landmark != null &&
+            schedule.landmarkForOrdinal(n) != JourneyLandmarkKind.prestige) {
           final image = images[landmark.path];
           if (image != null) {
             final nodeX = geometry.localCenterForOrdinal(n, width).dx;
@@ -452,6 +468,40 @@ class JourneyRasterPainter extends CustomPainter {
         canvas.restore();
       }
       if (blend) canvas.restore();
+    }
+    // Paint prestige landmarks after terrain so the preceding row cannot
+    // cover the upper silhouette. The route and its nodes still paint above.
+    for (final n in rows) {
+      if (schedule.landmarkForOrdinal(n) != JourneyLandmarkKind.prestige) {
+        continue;
+      }
+      final theme = schedule.themeForOrdinal(n);
+      final landmark = registry[theme.id]?.landmarkAssets[n];
+      if (landmark == null) continue;
+      final image = images[landmark.path];
+      if (image == null) continue;
+      final nodeX = geometry.localCenterForOrdinal(n, width).dx;
+      final rect = Rect.fromLTWH(
+        nodeX < width / 2 ? width * .60 : 0,
+        (n - first - .85) * geometry.rowPitch,
+        width * .40,
+        geometry.rowPitch * 1.78,
+      );
+      if (theme.scenery == JourneyScenery.coast) {
+        canvas.drawOval(
+          rect,
+          Paint()..shader = const RadialGradient(
+            colors: [Color(0x48F1AC53), Color(0x00F1AC53)],
+          ).createShader(rect),
+        );
+      }
+      paintImage(
+        canvas: canvas,
+        rect: rect,
+        image: image,
+        fit: landmark.fit,
+        alignment: landmark.focalPoint,
+      );
     }
     canvas.restore();
   }

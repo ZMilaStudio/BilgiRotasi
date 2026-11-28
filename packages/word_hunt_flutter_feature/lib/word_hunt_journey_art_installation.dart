@@ -39,20 +39,24 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   JourneyArtKit(
     themeId: 'forest_v1',
     baseAtmosphere: _journeyAsset('biomes/forest/base'),
+    leftEnvironment: [_journeyAsset('biomes/forest/terrain')],
     landmarkAssets: {1000: _journeyAsset('biomes/forest/ancient_fir')},
   ),
   JourneyArtKit(
     themeId: 'sky_v1',
     baseAtmosphere: _journeyAsset('biomes/sky/base'),
+    leftEnvironment: [_journeyAsset('biomes/sky/terrain')],
     landmarkAssets: {250: _journeyAsset('biomes/sky/observatory')},
   ),
   JourneyArtKit(
     themeId: 'night_v1',
     baseAtmosphere: _journeyAsset('biomes/night/base'),
+    leftEnvironment: [_journeyAsset('biomes/night/terrain')],
   ),
   JourneyArtKit(
     themeId: 'coast_v1',
     baseAtmosphere: _journeyAsset('biomes/coast/base'),
+    leftEnvironment: [_journeyAsset('biomes/coast/terrain')],
     landmarkAssets: {500: _journeyAsset('biomes/coast/sea_arch')},
   ),
 ]);
@@ -108,4 +112,12 @@ const _journeyExports = <String, (Size, String, BoxFit)>{
       'a17f3455fa65e2212bfe63202ff75abb9fae709a3c30a9cd78170f56949eb38b', BoxFit.fitWidth),
   'biomes/coast/sea_arch': (Size(420, 460),
       'd8867fbf5baf5c419349d5f2d34eee96e65a29372198f50aa51f2a2c0e0e29fc', BoxFit.contain),
+  'biomes/coast/terrain': (Size(512, 768),
+      'eb3d07fbd516deb8a91a7655c3b83de75b70fd9a8bc85925ad343430c7d465cb', BoxFit.contain),
+  'biomes/forest/terrain': (Size(512, 768),
+      '2335c24c299eb524bf2b1419651862d488136012c15331503aff2699b85f3fdb', BoxFit.contain),
+  'biomes/sky/terrain': (Size(512, 619),
+      'd1612691f312a88369239e7b3d0e58090284c64d457cf7b558b686347e6d33c3', BoxFit.contain),
+  'biomes/night/terrain': (Size(512, 768),
+      'c44df2d722e61830ec0000c76b857ce7ea7c50b738608a8a51d7955ae91af786', BoxFit.contain),
 };

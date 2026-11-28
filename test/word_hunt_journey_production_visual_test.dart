@@ -11,6 +11,8 @@ import 'package:word_hunt_flutter_feature/word_hunt_journey_theme.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_screens.dart';
 import 'package:word_hunt_content/word_hunt_starter_content.dart';
 import 'word_hunt_journey_visual_system_test.dart' as proof;
+import 'support/word_hunt_canonical_paths.dart';
+import 'word_hunt_journey_real_gameplay_flow_test.dart' as gameplay;
 
 double contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -80,6 +82,8 @@ void main() {
         final presentation = JourneyGameplayVisual.forOrdinal(n);
         final skin = presentation.skin;
         expect(skin.gridIdleAsset, isNull);
+        expect(contrast(skin.accentColor, skin.foundSurfaceColor),
+            greaterThanOrEqualTo(4.5));
         expect(skin.gridSelectedAsset, isNull);
         for (final plate in [
           skin.gridIdleColor,
@@ -120,6 +124,18 @@ void main() {
     ) async {
       proof.size(tester, viewport);
       final level = WordHuntStarterContent.baslangicLimani.levels.first;
+      final presentation = JourneyGameplayVisual.forOrdinal(1);
+      await tester.pumpWidget(const MaterialApp(home: Scaffold()));
+      final context = tester.element(find.byType(Scaffold));
+      final image = AssetImage(presentation.scene.assetPath!);
+      await tester.runAsync(() async {
+        await image.evict();
+        await precacheImage(
+          image,
+          context,
+          onError: (error, stack) => fail('Gameplay raster failed: $error'),
+        );
+      });
       await tester.pumpWidget(
         RepaintBoundary(
           key: const Key('visual_capture'),
@@ -129,7 +145,9 @@ void main() {
             home: WordHuntLevelProductionScreen(
               level: level,
               infoCards: WordHuntStarterContent.infoCards,
-              presentation: JourneyGameplayVisual.forOrdinal(1),
+              presentation: presentation,
+              routeTitle: 'Kelime Avı',
+              deferCompletionDialog: true,
             ),
           ),
         ),
@@ -140,11 +158,36 @@ void main() {
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
-      await proof.capture(
-        tester,
-        'fener_gameplay_${viewport.width.toInt()}x${viewport.height.toInt()}',
-        viewport,
+      expect(
+        find.byKey(const ValueKey('word_hunt_scene_ready_fener_shore_v1')),
+        findsOneWidget,
       );
+      final name = 'fener_gameplay_${viewport.width.toInt()}x${viewport.height.toInt()}';
+      final initial = await proof.capture(tester, name, viewport);
+      expect(await proof.capture(tester, name, viewport), initial);
+      final path = canonicalPath(level, level.targetWords.first);
+      Offset point(int index) {
+        final cell = path[index];
+        return tester.getCenter(find.byKey(
+          Key('word_hunt_production_cell_${cell.row}_${cell.column}'),
+        ));
+      }
+      final gesture = await tester.startGesture(point(0));
+      await gesture.moveTo(point(path.length - 1));
+      await tester.pump();
+      final selected = await proof.capture(tester, '${name}_selected', viewport);
+      expect(selected, isNot(initial));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      final found = await proof.capture(tester, '${name}_found', viewport);
+      expect(found, isNot(selected));
+      for (final word in level.targetWords.skip(1)) {
+        await gameplay.drag(tester, canonicalPath(level, word));
+      }
+      await tester.pumpAndSettle();
+      final finish = find.byKey(const Key('word_hunt_production_finish'));
+      expect(finish, findsOneWidget);
+      await proof.capture(tester, '${name}_finish_ready', viewport);
       await tester.pumpWidget(const SizedBox());
     });
     testWidgets('Installed Journey artwork and bounded resources $viewport', (
@@ -195,7 +238,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       for (final n in [
-        1, 20, 21, 50, 51, 75, 76, 100, 101, 250, 301, 401, 500, 1000, 15000,
+        1, 20, 21, 50, 51, 75, 76, 100, 101, 200, 250, 300, 301, 400, 401, 500, 1000, 2500, 5000, 10000, 15000,
       ]) {
         controller.jumpToLevel(n);
         await tester.pumpAndSettle();
