@@ -45,24 +45,36 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   JourneyArtKit(
     themeId: 'forest_v1',
     baseAtmosphere: _journeyAsset('biomes/forest/base'),
-    leftEnvironment: [_journeyAsset('biomes/forest/terrain')],
+    leftEnvironment: [
+      _journeyAsset('biomes/forest/terrain'),
+      _journeyAsset('biomes/forest/terrain_low'),
+    ],
     landmarkAssets: {1000: _journeyAsset('biomes/forest/ancient_fir')},
   ),
   JourneyArtKit(
     themeId: 'sky_v1',
     baseAtmosphere: _journeyAsset('biomes/sky/base'),
-    leftEnvironment: [_journeyAsset('biomes/sky/terrain')],
+    leftEnvironment: [
+      _journeyAsset('biomes/sky/terrain'),
+      _journeyAsset('biomes/sky/terrain_low'),
+    ],
     landmarkAssets: {250: _journeyAsset('biomes/sky/observatory')},
   ),
   JourneyArtKit(
     themeId: 'night_v1',
     baseAtmosphere: _journeyAsset('biomes/night/base'),
-    leftEnvironment: [_journeyAsset('biomes/night/terrain')],
+    leftEnvironment: [
+      _journeyAsset('biomes/night/terrain'),
+      _journeyAsset('biomes/night/terrain_low'),
+    ],
   ),
   JourneyArtKit(
     themeId: 'coast_v1',
     baseAtmosphere: _journeyAsset('biomes/coast/base'),
-    leftEnvironment: [_journeyAsset('biomes/coast/terrain')],
+    leftEnvironment: [
+      _journeyAsset('biomes/coast/terrain'),
+      _journeyAsset('biomes/coast/terrain_low'),
+    ],
     landmarkAssets: {500: _journeyAsset('biomes/coast/sea_arch')},
   ),
 ]);
@@ -130,4 +142,12 @@ const _journeyExports = <String, (Size, String, BoxFit)>{
       'c8730f0f7667cf0441f678a395ced3b4314b7b3bb5d0c77e1f5709c66e6b3b0f', BoxFit.contain),
   'fener/beacon/right_02': (Size(512, 553),
       'c63d44edbb21e00a94899a9fdf53d28f2c9df7bc429ce4d7fdc273f9c53429d8', BoxFit.contain),
+  'biomes/forest/terrain_low': (Size(512, 256),
+      'f0d45298b50c457190268ff39854f54cc009953ee90197a9fc6ad6aacaa61301', BoxFit.contain),
+  'biomes/coast/terrain_low': (Size(512, 256),
+      '1f4fe1cd1728e5e3471ff1576e0f1d9495fcd0ab9d97bb05c88efc7e7ac54f4a', BoxFit.contain),
+  'biomes/night/terrain_low': (Size(512, 256),
+      'f7af88ff54fdec3a1f50110164a4cfdaaff88d6640bc412d58c59facb553fae5', BoxFit.contain),
+  'biomes/sky/terrain_low': (Size(512, 256),
+      '26f5023763beb1af3cde51b49c891876b335dc41ac3e69033f063f73b69ecd30', BoxFit.contain),
 };

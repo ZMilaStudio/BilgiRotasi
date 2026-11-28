@@ -400,7 +400,7 @@ class JourneyRasterPainter extends CustomPainter {
           final block = (n - 1) ~/ 4;
           final group = block * 4 + 1;
           final seed = (block * 48271) % 65521;
-          final mirrored = seed % 5 >= 2;
+          final mirrored = (block + block ~/ 3).isOdd;
           final onRight = mirrored ? !right : right;
           final w = width * kit.environmentWidthFraction *
               (.68 + (seed % 7) * .055);

@@ -166,8 +166,9 @@ The two-size proof awaits a decoded frame in the production widget and
 captures initial, selected, found and finish-ready states. Gameplay
 plates remain opaque and the accent used for found words meets the same
 4.5:1 threshold. Terrain uses a stable bank flip, size and vertical
-offset per four-row group. All four repeating biomes have transparent
-terrain. Prestige landmarks span the outer bank above the terrain.
+offset per four-row group. All four repeating biomes have distinct tall and low transparent
+terrain. Fener’s cliffs and beacon bands alternate two silhouettes.
+The 30 WebPs are reusable across ordinals. Prestige landmarks span the outer bank above the terrain.
 The L100 lighthouse has a localized amber halo.
 
 Editorial L87–93 append seven 8×8 boards using 41 additional words from
