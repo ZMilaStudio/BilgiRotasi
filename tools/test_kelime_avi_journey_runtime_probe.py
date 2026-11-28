@@ -100,6 +100,9 @@ class JourneyProbeTest(unittest.TestCase):
         require_home(root)
         self.assertEqual(control(root, "DEVAM ET"), (34, 34))
         self.assertEqual(control(tree(["BÖLÜME GİT"]), "BÖLÜME GİT"), (34, 34))
+        probe.require_map(tree(["BÖLÜME GİT", "Bölüm 1, açık, sıradaki bölüm, 0 yıldız"]))
+        with self.assertRaises(AssertionError):
+            probe.require_map(tree(["BÖLÜME GİT", "Bölüm 1, kilitli"]))
 
     def test_legacy_and_missing_controls_rejected(self):
         for labels in (["Oyna", "Rotalar"], ["Bölüm 1", "DEVAM ET"]):

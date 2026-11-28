@@ -312,10 +312,10 @@ class _JourneyChunk extends StatelessWidget {
         model.unlocked && onTap != null ? () => onTap!(ordinal) : null;
     final current = model.state == WordHuntJourneyNodeState.current;
     final label =
-        'Bölüm $ordinal, ${current ? "sıradaki bölüm, " : ""}'
-        '${model.challenge ? "meydan okuma, " : ""}'
+        'Bölüm $ordinal, ${model.challenge ? "meydan okuma, " : ""}'
         '${model.milestone ? "kilometre taşı, " : ""}'
-        '${model.unlocked ? "açık" : "kilitli"}, ${model.stars} yıldız';
+        '${model.unlocked ? "açık" : "kilitli"}, '
+        '${current ? "sıradaki bölüm, " : ""}${model.stars} yıldız';
     return Positioned(
       left: center.dx - 34,
       top: center.dy - 34,

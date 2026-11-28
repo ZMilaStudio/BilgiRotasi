@@ -9,6 +9,7 @@ import 'package:word_hunt_domain/word_hunt_experience_mode.dart';
 import 'package:word_hunt_domain/word_hunt_journey_progress.dart';
 import 'package:word_hunt_domain/word_hunt_journey_catalog_contract.dart';
 import 'package:word_hunt_domain/word_hunt_progress_codec.dart';
+import 'package:word_hunt_domain/word_hunt_path.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_feature_entry_screen.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_feature_host.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_prototype_shell.dart';
@@ -128,9 +129,9 @@ void main() {
     expect(catalog.publishedLevelCount, levels.length + 1);
     expect(resolver.resolve(catalog.lastPublished!), same(appended));
     expect(catalog.lastPublished!.stableId, journeyStableId(levels.length + 1));
-    expect(ProductionJourneyCatalogFactory.create().publishedLevelCount, 48);
+    expect(ProductionJourneyCatalogFactory.create().publishedLevelCount, 62);
   });
-  test('published L41–48 have unique words and one path per answer', () {
+  test('published L41–62 have unique words and one path per answer', () {
     final cards = productionJourneyInfoCards.map((card) => card.id).toSet();
     final words = <String>{};
     final grids = <String>{};
@@ -138,7 +139,7 @@ void main() {
       expect(grids.add(level.grid.join('\n')), isTrue, reason: level.id);
       expect(level.infoCardIds.every(cards.contains), isTrue, reason: level.id);
       for (final word in [...level.targetWords, ...level.bonusWords]) {
-        expect(words.add(word), isTrue, reason: '${level.id}: $word');
+        expect(words.add(WordHuntPathEngine.normalizeWord(word)), isTrue, reason: '${level.id}: $word');
         if (level.index > 40) expect(canonicalPath(level, word), isNotEmpty);
       }
     }

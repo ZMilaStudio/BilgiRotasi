@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:word_hunt_content/word_hunt_journey_catalog.dart';
+import 'package:word_hunt_content/word_hunt_production_journey_catalog.dart';
 import 'package:word_hunt_content/word_hunt_starter_content.dart';
 import 'package:word_hunt_domain/word_hunt_journey_save_v1.dart';
 import 'package:word_hunt_domain/word_hunt_progress.dart';
@@ -273,16 +274,18 @@ void main() {
       expect(find.byType(WordHuntLevelProductionScreen), findsNothing);
       expect(repo.writes, 0);
       await tester.pumpWidget(const SizedBox());
-      final endRepo = proof.RecordingRepository(proof.prefix(41));
+      final missing =
+          ProductionJourneyCatalogFactory.create().publishedLevelCount + 1;
+      final endRepo = proof.RecordingRepository(proof.prefix(missing));
       await bootReal(tester, endRepo);
-      await proof.press(tester, 'word_hunt_journey_level_41');
+      await proof.press(tester, 'word_hunt_journey_level_$missing');
       expect(
         find.text('Bu bölümün oyun içeriği henüz hazır değil.'),
         findsOneWidget,
       );
       expect(find.byType(WordHuntLevelProductionScreen), findsNothing);
       expect(endRepo.writes, 0);
-      expect(proof.map(tester).currentOrdinal, 41);
+      expect(proof.map(tester).currentOrdinal, missing);
       await tester.pumpWidget(const SizedBox());
     },
   );

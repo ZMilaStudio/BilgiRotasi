@@ -343,3 +343,75 @@ jobs:
             test -s "reports/kelime_avi_runtime/${capture}.png"
             test -s "reports/kelime_avi_runtime/${capture}.xml"
           done
+
+  journey-production-runtime:
+    if: >-
+      github.event.pull_request.number == 231 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'feat/kelime-avi-journey-visual-foundation'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      PROOF_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PROOF_SHA }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.6'
+          channel: stable
+          cache: true
+
+      - name: Build default Journey debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PROOF_SHA"
+          test -L apps/kelime_avi_standalone/assets/word_hunt
+          python3 -m unittest discover -s tools -p 'test_kelime_avi_journey_runtime_probe.py'
+          (cd apps/kelime_avi_standalone && flutter build apk --debug)
+          apk=apps/kelime_avi_standalone/build/app/outputs/flutter-apk/app-debug.apk
+          test -s "$apk"
+          mkdir -p reports/kelime_avi_runtime/journey-default
+          printf 'SOURCE_HEAD=%s\nENTRY=lib/main.dart\nEXPERIENCE_DEFINE=unset\n' "$PROOF_SHA" \
+            > reports/kelime_avi_runtime/journey-default/BUILD_METADATA.txt
+          sha256sum "$apk" >> reports/kelime_avi_runtime/journey-default/BUILD_METADATA.txt
+
+      - name: Enable emulator acceleration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+            sudo chmod 0666 /dev/kvm
+          fi
+
+      - name: Journey default entry and Android back
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: aosp_atd
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 2048M
+          heap-size: 512M
+          emulator-boot-timeout: 1200
+          disable-animations: false
+          script: JOURNEY_APK=apps/kelime_avi_standalone/build/app/outputs/flutter-apk/app-debug.apk python3 tools/kelime_avi_journey_runtime_probe.py
+
+      - name: Upload Journey Android proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Journey-Android16-runtime-${{ env.PROOF_SHA }}
+          path: reports/kelime_avi_runtime/journey-default/
+          if-no-files-found: warn
+          retention-days: 14

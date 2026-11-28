@@ -82,7 +82,7 @@ void main() {
         find.byType(WordHuntJourneyPrototypeShell),
       );
       expect(shell.syntheticProof, isFalse);
-      expect(shell.catalog.publishedLevelCount, 48);
+      expect(shell.catalog.publishedLevelCount, 62);
       await press(tester, 'journey_home_continue');
       await press(tester, 'word_hunt_journey_level_1');
       expect(find.byType(WordHuntLevelProductionScreen), findsOneWidget);
