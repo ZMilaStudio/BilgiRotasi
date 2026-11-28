@@ -276,6 +276,8 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
     101,
     110,
     250,
+    301,
+    401,
     500,
     1000,
     15000,

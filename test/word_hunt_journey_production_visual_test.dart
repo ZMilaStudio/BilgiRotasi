@@ -147,7 +147,7 @@ void main() {
       );
       await tester.pumpWidget(const SizedBox());
     });
-    testWidgets('Installed Fener artwork and bounded resources $viewport', (
+    testWidgets('Installed Journey artwork and bounded resources $viewport', (
       tester,
     ) async {
       proof.size(tester, viewport);
@@ -194,7 +194,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      for (final n in [1, 20, 21, 50, 51, 75, 76, 100, 101, 15000]) {
+      for (final n in [
+        1, 20, 21, 50, 51, 75, 76, 100, 101, 250, 301, 401, 500, 1000, 15000,
+      ]) {
         controller.jumpToLevel(n);
         await tester.pumpAndSettle();
         expect(
@@ -209,15 +211,28 @@ void main() {
           find.byKey(const ValueKey('journey_art_missing_fallback')),
           findsNothing,
         );
-        if (n <= 101) {
-          expect(
-            find.byKey(const ValueKey('journey_art_raster_active')),
-            findsWidgets,
-          );
-        }
+        expect(
+          find.byKey(const ValueKey('journey_art_raster_active')),
+          findsWidgets,
+        );
+        final mounted = tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .map((widget) => widget.painter)
+            .whereType<JourneyRasterPainter>()
+            .expand((painter) => painter.images.keys)
+            .toSet();
+        expect(mounted.length, lessThanOrEqualTo(JourneyRasterBackground.maxResources));
+        expect(
+          mounted.where((path) => path.endsWith('/base.webp')).length,
+          lessThanOrEqualTo(JourneyRasterBackground.maxBaseResources),
+        );
+        final expected = JourneyArtRegistry.production[schedule.themeForOrdinal(n).id]!;
+        expect(mounted, contains(expected.baseAtmosphere.path));
+        final landmark = expected.landmarkAssets[n];
+        if (landmark != null) expect(mounted, contains(landmark.path));
         expect(tester.takeException(), isNull);
         final name =
-            'fener_${viewport.width.toInt()}x${viewport.height.toInt()}_L$n';
+            'journey_${viewport.width.toInt()}x${viewport.height.toInt()}_L$n';
         final pixels = await proof.capture(tester, name, viewport);
         expect(await proof.capture(tester, name, viewport), pixels);
       }

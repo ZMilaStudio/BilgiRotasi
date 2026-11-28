@@ -185,7 +185,7 @@ void main() {
       find.byKey(const Key('journey_preview_ordinal')),
     );
     expect(stops.items!.map((item) => item.value), [
-      1, 20, 21, 40, 50, 51, 75, 76, 100, 101, 110, 250, 500, 1000, 15000,
+      1, 20, 21, 40, 50, 51, 75, 76, 100, 101, 110, 250, 301, 401, 500, 1000, 15000,
     ]);
     stops.onChanged!(101);
     await tester.pumpAndSettle();

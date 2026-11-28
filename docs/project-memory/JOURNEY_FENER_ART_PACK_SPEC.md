@@ -4,7 +4,7 @@ The feature branch installs the Fener Burnu candidate in
 `JourneyArtRegistry.production`. Its 13 generated and exported WebPs cover
 four atmosphere tiles, one alternating-side terrain per band and all five
 landmarks. The release branch and owner aesthetic acceptance are separate.
-The procedural map remains the fallback for missing art and other biomes.
+The procedural map remains the fallback for unavailable raster layers.
 
 ## Layer order and identity
 
@@ -134,7 +134,7 @@ In the debug-only owner entry, open **TEST ARAÇLARI → HARİTA GÖRSEL
 L75/L76 and L100/L101 stops plus later landmarks and L15000. Scroll through L110 to see the complete
 ten-row blend after L100. This view uses the production theme schedule
 and normal production registry. Fener uses its registered raster kit,
-including the L100→101 fade to procedural forest. Every preview ordinal is read-only and offers no gameplay action. The separate 15,000-level synthetic QA
+including the L100→101 fade to the forest raster. Every preview ordinal is read-only and offers no gameplay action. The separate 15,000-level synthetic QA
 mode retains its own palette and uses an empty raster registry.
 
 Declare any new leaf directories in both app pubspecs because Flutter
@@ -145,9 +145,11 @@ registered crop and scale. PR standalone validation includes the owner
 preview, production visual and injected-raster widget tests.
 
 
-For L101+, the production palette cycle reuses the coast, forest, sky and
-night definitions in 100-row blocks with sparse landmarks. Approved art
-for one biome can be installed independently. A later explicit band can
+For L101+, the production cycle reuses coast, forest, sky and night in
+100-row blocks. Each has one vertically seamless raster atmosphere under
+`assets/word_hunt/journey/biomes/<biome>/base.webp`. The three sparse
+landmarks are `sky/observatory.webp` (L250), `coast/sea_arch.webp` (L500)
+and `forest/ancient_fir.webp` (L1000). A biome kit can be extended independently. A later explicit band can
 end inside a cyclic block and blend into its palette over the remaining
 rows of that block. For each new biome start with one seamless atmosphere
 tile, two optional side cutouts and one cutout per approved landmark in
@@ -161,6 +163,6 @@ The four installed bases are 768×768 lossless WebPs. After export their
 top and bottom edges differed by at most 5/255 in any RGB channel.
 Terrain is 504×896 with transparent vertical edges. Landmark WebPs
 preserve their portrait proportions. Registered dimensions, focal point,
-fit and exact hashes are in `word_hunt_fener_art.dart`. Root CI hashes
+fit and exact hashes are in `word_hunt_journey_art_installation.dart`. Root CI hashes
 and decodes the actual bundled files and captures the rendered seams.
 Standalone CI independently checks its AssetManifest and bundle.
