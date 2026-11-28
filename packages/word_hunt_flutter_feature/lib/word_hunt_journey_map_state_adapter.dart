@@ -23,7 +23,7 @@ class JourneyMapStateAdapter {
     }
     final stars = progress.snapshot.bestStarsByStableId[record.stableId] ?? 0;
     final state =
-        !progress.isUnlocked(record.stableId)
+        !progress.canJumpToOrdinal(ordinal)
             ? WordHuntJourneyNodeState.locked
             : stars > 0
             ? WordHuntJourneyNodeState.values[stars + 1]

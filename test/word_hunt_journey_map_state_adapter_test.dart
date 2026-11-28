@@ -67,6 +67,20 @@ void main() {
       expect(adapter.currentOrdinal, 5);
     },
   );
+  test('a missing earlier clear leaves one current node and no false action', () {
+    final adapter = JourneyMapStateAdapter(
+      WordHuntJourneyProgress(
+        catalog: PublishedJourneyCatalog(levelCount: 5),
+        save: WordHuntJourneySaveV1(
+          bestStarsByStableId: {journeyStableId(1): 3, journeyStableId(4): 2},
+        ),
+      ),
+    );
+    expect(adapter.currentOrdinal, 2);
+    expect(adapter.presentationForOrdinal(2).state, WordHuntJourneyNodeState.current);
+    expect(adapter.canJumpToOrdinal(5), isFalse);
+    expect(adapter.presentationForOrdinal(5).state, WordHuntJourneyNodeState.locked);
+  });
   testWidgets(
     'adapter wires published map and eligible direct jump without save mutation',
     (tester) async {

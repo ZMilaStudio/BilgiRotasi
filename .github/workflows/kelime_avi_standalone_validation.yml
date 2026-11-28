@@ -15,6 +15,9 @@ on:
       - 'test/word_hunt_gameplay_readability_contract_test.dart'
       - 'assets/word_hunt/journey/**'
       - 'pubspec.yaml'
+      - 'tools/word_hunt_journey_*'
+      - 'tools/word_hunt_batch_generator.py'
+      - 'tools/tests/test_word_hunt_journey_content.py'
       - '.github/workflows/kelime_avi_standalone_validation.yml'
   workflow_dispatch:
 
@@ -82,6 +85,26 @@ jobs:
             test/word_hunt_production_journey_integration_test.dart \
             test/word_hunt_infinite_journey_map_test.dart \
             test/word_hunt_gameplay_readability_contract_test.dart
+
+      - name: Journey içerik hattı ve yayın sınırı
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tools/tests
+          mkdir -p "$RUNNER_TEMP/journey-content"
+          dart run tools/word_hunt_journey_publication_lock.dart \
+            > "$RUNNER_TEMP/journey-content/published.json"
+          python3 -m tools.word_hunt_journey_content \
+            --published "$RUNNER_TEMP/journey-content/published.json"
+
+      - name: Journey yayın girdisini sakla
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 231
+        uses: actions/upload-artifact@v4
+        with:
+          name: Journey-published-prefix-${{ env.VALIDATION_SHA }}
+          path: ${{ runner.temp }}/journey-content/published.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Journey harita çizimlerini sakla
         if: github.event_name == 'pull_request' && github.event.pull_request.number == 231

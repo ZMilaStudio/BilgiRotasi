@@ -358,11 +358,13 @@ class _JourneyChunk extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (model.challenge)
+                    const Icon(Icons.bolt, size: 12, color: Colors.white),
                   if (!model.unlocked)
                     const Icon(
                       Icons.lock_rounded,
                       color: Colors.white,
-                      size: 24,
+                      size: 20,
                     ),
                   SizedBox(
                     width: 60,

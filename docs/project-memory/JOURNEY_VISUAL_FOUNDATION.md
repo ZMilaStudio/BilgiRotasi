@@ -115,8 +115,8 @@ L62 clear.
 
 For the next batch, supply ordered Turkish targets and bonuses (including
 editorial provenance), difficulty/timer settings and applicable sourced
-info cards. Use the existing KA-02 source schema and compiler for new
-puzzles, followed by corpus QA and answer-path verification. For reused
+info cards. Use the Journey editorial compiler for new puzzles, followed by
+corpus QA and answer-path verification. For reused
 approved puzzles, verify global word/grid overlap and physical solution
 uniqueness against the whole Journey prefix before appending. The
 production projection must supply a contiguous ordinal and unique payload
@@ -131,3 +131,26 @@ verify gameplay touch, legibility, the L41 opening after an L40 clear,
 the L44 timer, Android back, restart and the L62 endpoint. APK debug proof
 uses the development build. Merge, permanent signing and Play require
 separate owner authority.
+
+### Editorial input after the current prefix
+
+Download `Journey-published-prefix-<SHA>` from standalone CI. The export
+is derived from the exact production payload list. An editor supplies
+UTF-8 JSON with `schemaVersion: 1`, a deterministic integer `seed`,
+`sourceReference` identifying the approved word source or review,
+and `levels` in append order. Each level uses `id`, global `index`,
+`type` (normal, challenge or bonus), `targetWords`, `bonusWords` and
+`starRules`; challenge levels also provide `timeLimitSeconds`. Optional
+`infoCardIds` must exist in the published info-card list and be fact-checked.
+
+```sh
+python3 -m tools.word_hunt_journey_content \
+  --published published.json --input editorial.json --output candidates.json
+```
+
+The Journey compiler shares the legacy generator's deterministic grid
+and exact-one path rules. It rejects global duplicates and gaps, runs
+past L100 without a route final, and emits a candidate artifact with
+publication/source digests. The artifact is review input. Reviewed
+payloads append to the production list and go through the same
+regression suite before publication.
