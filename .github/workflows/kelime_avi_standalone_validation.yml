@@ -106,6 +106,10 @@ jobs:
             > "$RUNNER_TEMP/journey-content/published.json"
           python3 -m tools.word_hunt_journey_content \
             --published "$RUNNER_TEMP/journey-content/published.json"
+          python3 -m tools.word_hunt_journey_content \
+            --published "$RUNNER_TEMP/journey-content/published.json" \
+            --verify-installed tools/word_hunt_journey_editorial_63_86.json \
+            --vocabulary-lock tools/word_hunt_production_corpus.lock.json
 
       - name: Journey yayın girdisini sakla
         if: github.event_name == 'pull_request' && github.event.pull_request.number == 231

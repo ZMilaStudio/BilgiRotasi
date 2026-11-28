@@ -1,7 +1,7 @@
 import unittest
 
 from tools.word_hunt_batch_generator import FactoryError, count_occurrences
-from tools.word_hunt_journey_content import compile_journey, publication_indexes
+from tools.word_hunt_journey_content import compile_journey, publication_indexes, verify_installed
 
 
 class JourneyContentTest(unittest.TestCase):
@@ -78,3 +78,15 @@ class JourneyContentTest(unittest.TestCase):
                     compile_journey(dict(self.source, levels=levels), self.published)
         with self.assertRaisesRegex(FactoryError, "sourceReference"):
             compile_journey(dict(self.source, sourceReference=" "), self.published)
+
+
+    def test_reproduces_installed_batch_and_checks_lexicon(self):
+        compiled = compile_journey(self.source, self.published)["levels"]
+        self.published["levels"] = compiled
+        vocab = set(self.level["targetWords"] + self.level["bonusWords"])
+        self.assertEqual(verify_installed(self.source, self.published, vocab), 1)
+        with self.assertRaisesRegex(FactoryError, "locked vocabulary"):
+            verify_installed(self.source, self.published, {"LAVANTA"})
+        self.published["levels"][0]["grid"][0] = "BBBBBBBB"
+        with self.assertRaisesRegex(FactoryError, "published grid differs"):
+            verify_installed(self.source, self.published, vocab)

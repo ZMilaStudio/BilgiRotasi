@@ -11,6 +11,7 @@ from tools.word_hunt_batch_generator import (
     V2_COMPILER_VERSION,
     canonical_json,
     generate_level,
+    load_production_corpus_lock,
     normalize_manifest,
     normalize_runtime_semantics,
     sha256_text,
@@ -100,16 +101,55 @@ def compile_journey(source, publication):
     }
 
 
+def verify_installed(source, publication, vocabulary=None):
+    count = len(source["levels"])
+    if not count or count > len(publication["levels"]):
+        raise FactoryError("Editorial batch does not fit the published prefix")
+    actual = publication["levels"][-count:]
+    prefix = dict(publication, levels=publication["levels"][:-count])
+    expected = compile_journey(source, prefix)["levels"]
+    fields = (
+        "id", "index", "type", "grid", "targetWords", "bonusWords",
+        "timeLimitSeconds", "infoCardIds", "starRules",
+    )
+    for installed, compiled in zip(actual, expected, strict=True):
+        for field in fields:
+            if installed[field] != compiled[field]:
+                raise FactoryError(f"L{compiled['index']}: published {field} differs from editorial output")
+        if vocabulary is not None:
+            for word in compiled["targetWords"] + compiled["bonusWords"]:
+                if word not in vocabulary:
+                    raise FactoryError(f"L{compiled['index']}: word absent from locked vocabulary: {word}")
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published", type=Path, required=True)
-    parser.add_argument("--input", type=Path)
+    operations = parser.add_mutually_exclusive_group()
+    operations.add_argument("--input", type=Path)
+    operations.add_argument("--verify-installed", type=Path)
+    parser.add_argument("--vocabulary-lock", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if (args.input is None) != (args.output is None):
         parser.error("--input and --output must be supplied together")
+    if args.vocabulary_lock is not None and args.verify_installed is None:
+        parser.error("--vocabulary-lock requires --verify-installed")
     try:
         publication = json.loads(args.published.read_text(encoding="utf-8"))
+        if args.verify_installed is not None:
+            vocabulary = None
+            if args.vocabulary_lock is not None:
+                lock = load_production_corpus_lock(args.vocabulary_lock)
+                vocabulary = {word for route in lock.routes.values() for word in route.reserved_words}
+            count = verify_installed(
+                json.loads(args.verify_installed.read_text(encoding="utf-8")),
+                publication,
+                vocabulary,
+            )
+            print(f"{count} installed Journey boards reproduced from editorial source")
+            return
         if args.input is None:
             frontier, *_ = publication_indexes(publication)
             print(f"Journey published prefix L1–{frontier} checked")

@@ -26,7 +26,7 @@ PublishedJourneyCatalog ownerGameplayCatalog() =>
 int get ownerPublishedEndPreset => ownerGameplayCatalog().publishedLevelCount + 1;
 
 List<int> get _ownerFrontierPresets => [
-  1, 10, 20, 31, 40, 41, ownerPublishedEndPreset,
+  1, 10, 20, 31, 40, 41, 63, 85, ownerPublishedEndPreset,
 ];
 
 WordHuntJourneySaveV1 ownerPreset(int frontier) {

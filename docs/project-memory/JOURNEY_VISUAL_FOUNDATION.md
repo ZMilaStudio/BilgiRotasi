@@ -110,9 +110,12 @@ bonus (RENK). Local L10 retains its legacy route-final behavior.
 Both stay out of this Journey publication. L49–62 continue with
 verified boards from Kadim Orman, Yeraltı Krallığı, Kayıp Şehir,
 Güneş İmparatorluğu and Gökyüzü Adaları, in the order recorded by the
-publication source. An existing L40 clear opens L41 via the same Save
-v1 prefix. Unavailable L63 retains the published-end message after an
-L62 clear.
+publication source. L63–86 add 24 deterministic 8×8 boards grouped by
+subject from 144 unused words in the checked-in legacy production corpus.
+L70, L75 and L85 are 60-second challenges. CI recompiles the authored batch,
+compares each gameplay field and checks the source vocabulary. An existing
+L40 clear opens L41 via the same Save v1 prefix. Unavailable L87 retains
+the published-end message after an L86 clear.
 
 For the next batch, supply ordered Turkish targets and bonuses (including
 editorial provenance), difficulty/timer settings and applicable sourced
@@ -129,7 +132,7 @@ suite on the exact feature head. It uploads map widget captures and a
 debug owner APK with source SHA and checksum. On Android use the owner
 entry to inspect the four Fener seams, later themes and L15000, then
 verify gameplay touch, legibility, the L41 opening after an L40 clear,
-the L44 timer, Android back, restart and the L62 endpoint. APK debug proof
+the L44 timer, Android back, restart and the L86 endpoint. APK debug proof
 uses the development build. Merge, permanent signing and Play require
 separate owner authority.
 

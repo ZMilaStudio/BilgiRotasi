@@ -1,5 +1,6 @@
 import 'word_hunt_gokyuzu_content.dart';
 import 'word_hunt_gunes_imparatorlugu_content.dart';
+import 'word_hunt_journey_editorial_payloads.dart';
 import 'word_hunt_kayip_sehir_content.dart';
 import 'word_hunt_kristal_content.dart';
 import 'word_hunt_models.dart';
@@ -27,6 +28,7 @@ final productionJourneyPayloads = List<WordHuntLevelDefinition>.unmodifiable([
       source,
       WordHuntStarterContent.baslangicLimani.levels.length + offset + 1,
     ),
+  ...journeyEditorialPayloads,
 ]);
 
 final _reviewedPayloads = [

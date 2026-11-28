@@ -55,7 +55,7 @@ void main() {
       expect(first.load, throwsFormatException);
     },
   );
-  for (final frontier in [1, 10, 20, 31, 40, 41, ownerPublishedEndPreset]) {
+  for (final frontier in [1, 10, 20, 31, 40, 41, 63, 85, ownerPublishedEndPreset]) {
     test('preset $frontier creates genuine Save v1 completed states', () {
       final seed = ownerPreset(frontier);
       expect(seed.bestStarsByStableId.length, frontier - 1);
@@ -82,7 +82,7 @@ void main() {
         find.byType(WordHuntJourneyPrototypeShell),
       );
       expect(shell.syntheticProof, isFalse);
-      expect(shell.catalog.publishedLevelCount, 62);
+      expect(shell.catalog.publishedLevelCount, 86);
       await press(tester, 'journey_home_continue');
       await press(tester, 'word_hunt_journey_level_1');
       expect(find.byType(WordHuntLevelProductionScreen), findsOneWidget);

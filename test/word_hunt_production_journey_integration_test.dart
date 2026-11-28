@@ -129,9 +129,9 @@ void main() {
     expect(catalog.publishedLevelCount, levels.length + 1);
     expect(resolver.resolve(catalog.lastPublished!), same(appended));
     expect(catalog.lastPublished!.stableId, journeyStableId(levels.length + 1));
-    expect(ProductionJourneyCatalogFactory.create().publishedLevelCount, 62);
+    expect(ProductionJourneyCatalogFactory.create().publishedLevelCount, 86);
   });
-  test('published L41–62 have unique words and one path per answer', () {
+  test('published L41–86 have unique words and one path per answer', () {
     final cards = productionJourneyInfoCards.map((card) => card.id).toSet();
     final words = <String>{};
     final grids = <String>{};
@@ -145,6 +145,11 @@ void main() {
     }
     expect(productionJourneyPayloads[43].type, WordHuntLevelType.challenge);
     expect(productionJourneyPayloads[43].timeLimitSeconds, 60);
+    for (final ordinal in [70, 75, 85]) {
+      final level = productionJourneyPayloads[ordinal - 1];
+      expect(level.type, WordHuntLevelType.challenge);
+      expect(level.timeLimitSeconds, 60);
+    }
   });
   testWidgets('existing L40 clear opens real L41 with no save migration', (
     tester,

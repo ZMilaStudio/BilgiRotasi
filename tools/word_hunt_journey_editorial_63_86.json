@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261128,
+  "sourceReference": "tools/word_hunt_production_corpus.lock.json · published legacy vocabulary · Journey editorial L63–86",
+  "levels": [
+    {
+      "id": "journey-editorial-000063",
+      "index": 63,
+      "type": "normal",
+      "targetWords": [
+        "RIHTIM",
+        "İSKELE",
+        "HALAT",
+        "AKINTI",
+        "SAVAK"
+      ],
+      "bonusWords": [
+        "DAMLA"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000064",
+      "index": 64,
+      "type": "normal",
+      "targetWords": [
+        "MELTEM",
+        "ESİNTİ",
+        "YAĞIŞ",
+        "YILDIRIM",
+        "HORTUM"
+      ],
+      "bonusWords": [
+        "PUS"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000065",
+      "index": 65,
+      "type": "normal",
+      "targetWords": [
+        "BALON",
+        "PERVANE",
+        "MOTOR",
+        "UÇUŞ",
+        "GÖKYÜZÜ"
+      ],
+      "bonusWords": [
+        "ZİRVE"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000066",
+      "index": 66,
+      "type": "normal",
+      "targetWords": [
+        "ŞAFAK",
+        "GÜNDÜZ",
+        "GECE",
+        "HİLAL",
+        "MEHTAP"
+      ],
+      "bonusWords": [
+        "AYIŞIĞI"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000067",
+      "index": 67,
+      "type": "normal",
+      "targetWords": [
+        "GALAKSİ",
+        "EVREN",
+        "METEOR",
+        "GÖKTAŞI",
+        "YÖRÜNGE"
+      ],
+      "bonusWords": [
+        "TELESKOP"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000068",
+      "index": 68,
+      "type": "normal",
+      "targetWords": [
+        "UFUK",
+        "KUTUP",
+        "MERİDYEN",
+        "EKİNOKS",
+        "TAKVİM"
+      ],
+      "bonusWords": [
+        "DÖNGÜ"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000069",
+      "index": 69,
+      "type": "normal",
+      "targetWords": [
+        "IŞIK",
+        "YANSIMA",
+        "AYNA",
+        "KIRILMA",
+        "PRİZMA"
+      ],
+      "bonusWords": [
+        "IŞIN"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000070",
+      "index": 70,
+      "type": "challenge",
+      "targetWords": [
+        "AMETİST",
+        "ZÜMRÜT",
+        "SAFİR",
+        "YAKUT",
+        "TOPAZ"
+      ],
+      "bonusWords": [
+        "AKİK"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 1,
+        "threeStarMaxMistakes": 0,
+        "twoStarMaxSeconds": 44,
+        "threeStarMaxSeconds": 30
+      },
+      "timeLimitSeconds": 60
+    },
+    {
+      "id": "journey-editorial-000071",
+      "index": 71,
+      "type": "normal",
+      "targetWords": [
+        "ELMAS",
+        "ONİKS",
+        "OPAL",
+        "PARILTI",
+        "SAYDAM"
+      ],
+      "bonusWords": [
+        "IŞILTI"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000072",
+      "index": 72,
+      "type": "normal",
+      "targetWords": [
+        "MEŞE",
+        "ÇAM",
+        "KAVAK",
+        "ÇINAR",
+        "KORU"
+      ],
+      "bonusWords": [
+        "PALAMUT"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000073",
+      "index": 73,
+      "type": "normal",
+      "targetWords": [
+        "TOHUM",
+        "FİDE",
+        "TOMURCUK",
+        "SÜRGÜN",
+        "KOZALAK"
+      ],
+      "bonusWords": [
+        "SAP"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000074",
+      "index": 74,
+      "type": "normal",
+      "targetWords": [
+        "MANTAR",
+        "MİSEL",
+        "LİKEN",
+        "NEM",
+        "OTLAR"
+      ],
+      "bonusWords": [
+        "YEMİŞ"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000075",
+      "index": 75,
+      "type": "challenge",
+      "targetWords": [
+        "GEYİK",
+        "TOYNAK",
+        "KİRPİ",
+        "SİNCAP",
+        "BAYKUŞ"
+      ],
+      "bonusWords": [
+        "YARASA"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 1,
+        "threeStarMaxMistakes": 0,
+        "twoStarMaxSeconds": 44,
+        "threeStarMaxSeconds": 30
+      },
+      "timeLimitSeconds": 60
+    },
+    {
+      "id": "journey-editorial-000076",
+      "index": 76,
+      "type": "normal",
+      "targetWords": [
+        "DERE",
+        "PINAR",
+        "GÖLET",
+        "ŞELALE",
+        "KAYNAK"
+      ],
+      "bonusWords": [
+        "SERİN"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000077",
+      "index": 77,
+      "type": "normal",
+      "targetWords": [
+        "PATİKA",
+        "PARKUR",
+        "YOLCULUK",
+        "GEÇİT",
+        "İZLER"
+      ],
+      "bonusWords": [
+        "ÇAMUR"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000078",
+      "index": 78,
+      "type": "normal",
+      "targetWords": [
+        "HARABE",
+        "KALINTI",
+        "SUR",
+        "BURÇ",
+        "SÜTUN"
+      ],
+      "bonusWords": [
+        "TONOZ"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000079",
+      "index": 79,
+      "type": "normal",
+      "targetWords": [
+        "CEPHE",
+        "MİMARİ",
+        "PAYE",
+        "GİRİŞ",
+        "EŞİK"
+      ],
+      "bonusWords": [
+        "KORİDOR"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000080",
+      "index": 80,
+      "type": "normal",
+      "targetWords": [
+        "KİTABE",
+        "YAZIT",
+        "YONTU",
+        "OYMA",
+        "ÇENTİK"
+      ],
+      "bonusWords": [
+        "PLAKA"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000081",
+      "index": 81,
+      "type": "normal",
+      "targetWords": [
+        "BELGE",
+        "KAYIT",
+        "TARİH",
+        "KÖKEN",
+        "UYGARLIK"
+      ],
+      "bonusWords": [
+        "GÖZLEM"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000082",
+      "index": 82,
+      "type": "normal",
+      "targetWords": [
+        "ÖLÇEK",
+        "AÇI",
+        "PERGEL",
+        "ÇEMBER",
+        "HİZA"
+      ],
+      "bonusWords": [
+        "MERKEZ"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000083",
+      "index": 83,
+      "type": "normal",
+      "targetWords": [
+        "ÇARK",
+        "DİŞLİ",
+        "İBRE",
+        "KADRAN",
+        "PİM"
+      ],
+      "bonusWords": [
+        "DÜZENEK"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000084",
+      "index": 84,
+      "type": "normal",
+      "targetWords": [
+        "KERVAN",
+        "TİCARET",
+        "YÜK",
+        "MENZİL",
+        "SANDIK"
+      ],
+      "bonusWords": [
+        "ALTIN"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    },
+    {
+      "id": "journey-editorial-000085",
+      "index": 85,
+      "type": "challenge",
+      "targetWords": [
+        "KUM",
+        "KUMUL",
+        "TOZ",
+        "EROZYON",
+        "SERAP"
+      ],
+      "bonusWords": [
+        "GÖRÜŞ"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 1,
+        "threeStarMaxMistakes": 0,
+        "twoStarMaxSeconds": 44,
+        "threeStarMaxSeconds": 30
+      },
+      "timeLimitSeconds": 60
+    },
+    {
+      "id": "journey-editorial-000086",
+      "index": 86,
+      "type": "normal",
+      "targetWords": [
+        "YANKI",
+        "GÖLGE",
+        "EFSANE",
+        "FISILTI",
+        "SİLÜET"
+      ],
+      "bonusWords": [
+        "GİZEM"
+      ],
+      "starRules": {
+        "twoStarMaxMistakes": 2,
+        "threeStarMaxMistakes": 0
+      }
+    }
+  ]
+}
