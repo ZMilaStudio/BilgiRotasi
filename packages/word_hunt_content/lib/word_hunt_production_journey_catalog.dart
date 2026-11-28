@@ -1,5 +1,6 @@
 import 'word_hunt_journey_catalog.dart';
 import 'word_hunt_journey_gameplay_resolver.dart';
+import 'word_hunt_journey_publication.dart';
 import 'word_hunt_models.dart';
 
 /// Only actual canonical payloads are published; synthetic scale catalogs stay

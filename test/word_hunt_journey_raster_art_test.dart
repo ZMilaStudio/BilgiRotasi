@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_art.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_theme.dart';
@@ -53,6 +54,18 @@ Future<Uint8List> fixture() async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('Journey production registry matches the app asset bundle', () async {
+    final registry = JourneyArtRegistry.production
+      ..validateForSchedule(JourneyThemeSchedule.production);
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final bundled = manifest.listAssets().toSet();
+    for (final asset in registry.assets) {
+      expect(bundled, contains(asset.path));
+      expect((await rootBundle.load(asset.path)).lengthInBytes, greaterThan(0));
+    }
+  });
   testWidgets('raster row/chunk seams share endpoints at 20/21 and 100/101', (
     tester,
   ) async {
@@ -101,6 +114,11 @@ void main() {
           expect((before[i] - after[i]).abs(), lessThanOrEqualTo(1));
         }
       }
+      // At midpoint, two opaque kits must stay opaque. A src-over fade
+      // leaked approximately 25% of the underlying procedural color here.
+      final mid = await edge(26, false);
+      final alpha = mid[180 * 4 + 3];
+      expect(alpha, greaterThanOrEqualTo(254));
       frame.image.dispose();
       codec.dispose();
     });

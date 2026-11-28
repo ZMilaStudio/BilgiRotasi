@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:word_hunt_content/word_hunt_journey_catalog.dart';
-import 'package:word_hunt_content/word_hunt_starter_content.dart';
+import 'package:word_hunt_content/word_hunt_production_journey_catalog.dart';
 import 'package:word_hunt_domain/word_hunt_journey_progress.dart';
 import 'package:word_hunt_domain/word_hunt_journey_save_codec.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_infinite_journey_map_screen.dart';
@@ -20,28 +20,26 @@ void main() {
   runApp(JourneyOwnerTestApp(repository: JourneyOwnerTestRepository()));
 }
 
-PublishedJourneyCatalog ownerGameplayCatalog() => PublishedJourneyCatalog(
-  levelCount: 15000,
-  publishedLevelCount: WordHuntStarterContent.baslangicLimani.levels.length,
-  metadata: {
-    for (final level in WordHuntStarterContent.baslangicLimani.levels)
-      level.index: JourneyLevelMetadata(
-        gameplayContentId: level.id,
-        challenge: level.index == 20 || level.index == 40,
-        milestone: level.index == 10,
-      ),
-  },
-);
+PublishedJourneyCatalog ownerGameplayCatalog() =>
+    ProductionJourneyCatalogFactory.create();
+
+int get ownerPublishedEndPreset => ownerGameplayCatalog().publishedLevelCount + 1;
+
+List<int> get _ownerFrontierPresets => [
+  1, 10, 20, 31, 40, 41, ownerPublishedEndPreset,
+];
 
 WordHuntJourneySaveV1 ownerPreset(int frontier) {
-  if (![1, 10, 20, 31, 40, 41].contains(frontier)) {
+  if (!_ownerFrontierPresets.contains(frontier)) {
     throw ArgumentError('Unknown preset');
   }
   return WordHuntJourneySaveV1(
     bestStarsByStableId: {
       for (var n = 1; n < frontier; n++) journeyStableId(n): (n - 1) % 3 + 1,
     },
-    lastViewedLevelId: journeyStableId(frontier == 41 ? 40 : frontier),
+    lastViewedLevelId: journeyStableId(
+      frontier == ownerPublishedEndPreset ? frontier - 1 : frontier,
+    ),
   );
 }
 
@@ -95,17 +93,20 @@ class _OwnerHomeState extends State<_OwnerHome> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const ListTile(
-                title: Text('TEST ARAÇLARI'),
-                subtitle: Text('Yalnız Journey test kaydı • gerçek oyun L1–40'),
+              ListTile(
+                title: const Text('TEST ARAÇLARI'),
+                subtitle: Text(
+                  'Yalnız Journey test kaydı • gerçek oyun '
+                  'L1–${ownerPublishedEndPreset - 1}',
+                ),
               ),
-              for (final frontier in [1, 10, 20, 31, 40, 41])
+              for (final frontier in _ownerFrontierPresets)
                 ListTile(
                   key: Key('journey_preset_$frontier'),
                   title: Text(
                     frontier == 1
                         ? 'FRESH'
-                        : frontier == 41
+                        : frontier == ownerPublishedEndPreset
                         ? 'CONTENT END TEST'
                         : 'L$frontier TEST',
                   ),
@@ -329,6 +330,8 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
     );
   }
 
+  late final _published = ownerGameplayCatalog();
+
   late final adapter = JourneyMapStateAdapter(
     WordHuntJourneyProgress(
       catalog: PublishedJourneyCatalog(
@@ -342,6 +345,10 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
       save: widget.save,
     ),
   );
+  late final _publishedAdapter = JourneyMapStateAdapter(
+    WordHuntJourneyProgress(catalog: _published, save: widget.save),
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('TEST • GÖRSEL ÖNİZLEME')),
@@ -379,9 +386,17 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
           child: WordHuntInfiniteJourneyMapScreen(
             publishedLevelCount: 15000,
             initialOrdinal: ordinal,
-            currentOrdinal: adapter.currentOrdinal ?? 40,
+            currentOrdinal: (synthetic ? adapter : _publishedAdapter)
+                    .currentOrdinal ??
+                _published.publishedLevelCount,
             controller: controller,
-            stateForOrdinal: adapter.presentationForOrdinal,
+            stateForOrdinal: synthetic
+                ? adapter.presentationForOrdinal
+                : (n) => n <= _published.publishedLevelCount
+                    ? _publishedAdapter.presentationForOrdinal(n)
+                    : const WordHuntJourneyNodePresentation(
+                        WordHuntJourneyNodeState.locked,
+                      ),
             showContinueControl: false,
             themeSchedule: synthetic
                 ? JourneyThemeSchedule.synthetic

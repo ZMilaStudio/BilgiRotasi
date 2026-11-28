@@ -87,6 +87,18 @@ void main() {
       );
     },
   );
+  test('custom biome can hand off to a palette within a cyclic block', () {
+    final custom = JourneyThemeSchedule(
+      themes: schedule.themes,
+      bands: [JourneyThemeBand(1, 195, schedule.themes.first)],
+    );
+    final blend = custom.transitionForOrdinal(196);
+    expect(blend.from.id, 'coast_v1');
+    expect(blend.to.id, 'forest_v1');
+    expect(blend.mix, .2);
+    expect(custom.transitionForOrdinal(200).mix, 1);
+    expect(custom.transitionForOrdinal(201).from.id, 'forest_v1');
+  });
   test('deterministic decor is local, bounded, and independent of state', () {
     final a = JourneyDecor.forChunk(4981, 20, 360, 112);
     final b = JourneyDecor.forChunk(4981, 20, 360, 112);

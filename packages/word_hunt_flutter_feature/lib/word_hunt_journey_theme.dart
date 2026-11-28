@@ -157,12 +157,18 @@ class JourneyThemeSchedule {
       }
     }
     final block = (ordinal - 1) ~/ levelsPerTheme;
-    final local = (ordinal - 1) % levelsPerTheme;
-    final transitioning = block > 0 && local < transitionLevels;
+    final blockEnd = (block + 1) * levelsPerTheme;
+    var first = block * levelsPerTheme + 1;
+    for (final band in bands) {
+      if (band.last >= first && band.last < ordinal) first = band.last + 1;
+    }
+    final window = transitionLevels.clamp(0, blockEnd - first + 1);
+    final local = ordinal - first;
+    final transitioning = first > 1 && local < window;
     return JourneyThemeTransition(
-      transitioning ? themeForOrdinal(block * levelsPerTheme) : to,
+      transitioning ? themeForOrdinal(first - 1) : to,
       to,
-      transitioning ? (local + 1) / transitionLevels : 1,
+      transitioning ? (local + 1) / window : 1,
     );
   }
 

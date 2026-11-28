@@ -81,6 +81,7 @@ class JourneyArtRegistry {
   }
   final _kits = <String, JourneyArtKit>{};
   JourneyArtKit? operator [](String id) => _kits[id];
+  Iterable<JourneyArtAsset> get assets => _kits.values.expand((kit) => kit.assets);
 
   void validateForSchedule(JourneyThemeSchedule schedule) {
     final themeIds = {
@@ -343,10 +344,17 @@ class JourneyRasterPainter extends CustomPainter {
         width,
         geometry.rowPitch,
       );
-      for (final id in {t.from.id, t.to.id}) {
-        final kit = registry[id];
-        if (kit == null || !images.containsKey(kit.baseAtmosphere.path))
-          continue;
+      final visibleKits = <JourneyArtKit>[
+        for (final id in {t.from.id, t.to.id})
+          if (registry[id] case final JourneyArtKit kit)
+            if (images.containsKey(kit.baseAtmosphere.path)) kit,
+      ];
+      // Add weighted premultiplied layers offscreen. Src-over would expose
+      // the procedural backdrop during a fade between two opaque rasters.
+      final blend = visibleKits.length == 2;
+      if (blend) canvas.saveLayer(rect, Paint());
+      for (final kit in visibleKits) {
+        final id = kit.themeId;
         double weight(JourneyThemeTransition f) =>
             f.from.id == f.to.id
                 ? (id == f.to.id ? 1 : 0)
@@ -357,7 +365,10 @@ class JourneyRasterPainter extends CustomPainter {
                 : 0;
         canvas.save();
         canvas.clipRect(rect);
-        canvas.saveLayer(rect, Paint());
+        canvas.saveLayer(
+          rect,
+          Paint()..blendMode = blend ? BlendMode.plus : BlendMode.srcOver,
+        );
         void tile(JourneyArtAsset asset) {
           final image = images[asset.path];
           if (image == null) return;
@@ -435,6 +446,7 @@ class JourneyRasterPainter extends CustomPainter {
         canvas.restore();
         canvas.restore();
       }
+      if (blend) canvas.restore();
     }
     canvas.restore();
   }

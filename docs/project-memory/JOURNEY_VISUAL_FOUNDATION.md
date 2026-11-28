@@ -95,3 +95,36 @@ The raster integration gap above is now addressed by `word_hunt_journey_art.dart
 See `JOURNEY_FENER_ART_PACK_SPEC.md` for exact layer/slot/validation/resource
 contracts. The production registry remains empty until actual owner-approved
 raster artwork arrives; the foundation is still fallback, not premium final art.
+
+
+## Journey publication and acceptance
+
+The append-only order in `word_hunt_journey_publication.dart` feeds both
+the production catalog and the gameplay resolver. L1–40 keep their
+original Başlangıç Limanı payloads. L41–48 reuse Kristal Vadisi local
+L1–3 and L5–9 from the production corpus lock. Adaptation assigns
+global ordinals while preserving the ID, puzzle, bonus, info cards,
+scoring and timed challenge. Local L4 contains a duplicate Journey
+bonus (RENK). Local L10 retains its legacy route-final behavior.
+Both stay out of this Journey publication. An existing L40 clear
+opens L41 via the same Save v1 prefix. Unavailable L49 retains the
+published-end message after an L48 clear.
+
+For the next batch, supply ordered Turkish targets and bonuses (including
+editorial provenance), difficulty/timer settings and applicable sourced
+info cards. Use the existing KA-02 source schema and compiler for new
+puzzles, followed by corpus QA and answer-path verification. For reused
+approved puzzles, verify global word/grid overlap and physical solution
+uniqueness against the whole Journey prefix before appending. The
+production projection must supply a contiguous ordinal and unique payload
+ID for every level. Art, map geometry and save namespace are independent
+of that publication step.
+
+PR #231 standalone validation runs the Journey widget/domain/regression
+suite on the exact feature head. It uploads map widget captures and a
+debug owner APK with source SHA and checksum. On Android use the owner
+entry to inspect the four Fener seams, later themes and L15000, then
+verify gameplay touch, legibility, the L41 opening after an L40 clear,
+the L44 timer, Android back, restart and the L48 endpoint. APK debug proof
+uses the development build. Merge, permanent signing and Play require
+separate owner authority.

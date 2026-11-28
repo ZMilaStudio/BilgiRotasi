@@ -1,6 +1,6 @@
 import 'package:word_hunt_domain/word_hunt_journey_catalog_contract.dart';
 import 'word_hunt_models.dart';
-import 'word_hunt_starter_content.dart';
+import 'word_hunt_journey_publication.dart';
 
 /// Only real canonical payloads. Publication/access remain catalog/progress
 /// concerns; neither a synthetic published record nor a theme creates content.
@@ -24,9 +24,3 @@ class JourneyGameplayResolver {
     return level;
   }
 }
-
-
-/// The ordered, reviewed publication source for both catalog and gameplay.
-/// Append validated Journey payloads here without changing legacy routes.
-Iterable<WordHuntLevelDefinition> get productionJourneyPayloads =>
-    WordHuntStarterContent.baslangicLimani.levels;

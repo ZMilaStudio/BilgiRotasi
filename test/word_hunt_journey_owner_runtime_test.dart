@@ -55,7 +55,7 @@ void main() {
       expect(first.load, throwsFormatException);
     },
   );
-  for (final frontier in [1, 10, 20, 31, 40, 41]) {
+  for (final frontier in [1, 10, 20, 31, 40, 41, ownerPublishedEndPreset]) {
     test('preset $frontier creates genuine Save v1 completed states', () {
       final seed = ownerPreset(frontier);
       expect(seed.bestStarsByStableId.length, frontier - 1);
@@ -82,7 +82,7 @@ void main() {
         find.byType(WordHuntJourneyPrototypeShell),
       );
       expect(shell.syntheticProof, isFalse);
-      expect(shell.catalog.publishedLevelCount, 40);
+      expect(shell.catalog.publishedLevelCount, 48);
       await press(tester, 'journey_home_continue');
       await press(tester, 'word_hunt_journey_level_1');
       expect(find.byType(WordHuntLevelProductionScreen), findsOneWidget);
@@ -149,8 +149,8 @@ void main() {
     expect(find.text('Bölüm 1'), findsOneWidget);
     expect(prefs.values['legacy_schema3'], 'keep');
     await press(tester, 'journey_test_tools');
-    await tester.ensureVisible(find.byKey(const Key('journey_preset_41')));
-    await press(tester, 'journey_preset_41');
+    await tester.ensureVisible(find.byKey(Key('journey_preset_$ownerPublishedEndPreset')));
+    await press(tester, 'journey_preset_$ownerPublishedEndPreset');
     await press(tester, 'journey_test_confirm');
     await press(tester, 'journey_home_continue');
     expect(
@@ -233,7 +233,7 @@ void main() {
       await press(tester, 'journey_go_to');
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);
       addTearDown(tester.view.resetViewInsets);
-      for (final input in ['0', '2', '41']) {
+      for (final input in ['0', '2', '$ownerPublishedEndPreset']) {
         await tester.enterText(
           find.byKey(const Key('journey_ordinal_input')),
           input,

@@ -129,12 +129,11 @@ Focal alignment axes must be finite in [-1,1]. No huge single-band/15k bitmap.
 ## Owner preview on the production theme schedule
 
 In the debug-only owner entry, open **TEST ARAÇLARI → HARİTA GÖRSEL
-ÖNİZLEME**. Fener starts at L1 and offers L1, L20/L21, L50/L51, L75/L76
-and L100/L101 inspection stops. Scroll through L110 to see the complete
+ÖNİZLEME**. The production theme preview starts at L1 and offers L20/L21, L50/L51,
+L75/L76 and L100/L101 stops plus later landmarks and L15000. Scroll through L110 to see the complete
 ten-row blend after L100. This view uses the production theme schedule
 and normal production registry. It shows procedural scenery until kits
-are registered. Preview ordinals above L40 have no gameplay action and
-the preview never writes a save. The separate 15,000-level synthetic QA
+are registered. Every preview ordinal is read-only and offers no gameplay action. The separate 15,000-level synthetic QA
 mode retains its own palette and uses an empty raster registry.
 
 On arrival of approved exports, declare the actual leaf directories in
@@ -143,3 +142,15 @@ Keep the existing standalone asset link. Verify the actual bundle lists
 and inspect the four seams and gameplay readability on a phone at the
 registered crop and scale. PR standalone validation includes the owner
 preview, production visual and injected-raster widget tests.
+
+
+For L101+, the production palette cycle reuses the coast, forest, sky and
+night definitions in 100-row blocks with sparse landmarks. Approved art
+for one biome can be installed independently. A later explicit band can
+end inside a cyclic block and blend into its palette over the remaining
+rows of that block. For each new biome start with one seamless atmosphere
+tile, two optional side cutouts and one cutout per approved landmark in
+the band. Register its schedule theme ID and verify the same bundle,
+readability and phone-scale seam checks as Fener. A two-raster crossfade
+uses additive premultiplied weights in an isolated layer so opaque
+partners do not expose the procedural base at mid-transition.
