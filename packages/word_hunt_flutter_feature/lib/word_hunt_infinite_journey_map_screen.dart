@@ -310,8 +310,10 @@ class _JourneyChunk extends StatelessWidget {
     final center = geometry.localCenterForOrdinal(ordinal, width);
     final action =
         model.unlocked && onTap != null ? () => onTap!(ordinal) : null;
+    final current = model.state == WordHuntJourneyNodeState.current;
     final label =
-        'Bölüm $ordinal, ${model.challenge ? "meydan okuma, " : ""}'
+        'Bölüm $ordinal, ${current ? "sıradaki bölüm, " : ""}'
+        '${model.challenge ? "meydan okuma, " : ""}'
         '${model.milestone ? "kilometre taşı, " : ""}'
         '${model.unlocked ? "açık" : "kilitli"}, ${model.stars} yıldız';
     return Positioned(
@@ -323,8 +325,8 @@ class _JourneyChunk extends StatelessWidget {
         excluding: !geometry.globalHitRect(ordinal, width).overlaps(visible),
         child: Semantics(
           label: label,
-          button: model.unlocked,
-          enabled: model.unlocked,
+          button: onTap != null,
+          enabled: onTap == null ? null : action != null,
           onTap: action,
           excludeSemantics: true,
           child: GestureDetector(
@@ -338,12 +340,12 @@ class _JourneyChunk extends StatelessWidget {
                 color:
                     !model.unlocked
                         ? const Color(0xFF5C6670)
-                        : model.state == WordHuntJourneyNodeState.current
+                        : current
                         ? const Color(0xFF985700)
                         : const Color(0xFF22614E),
                 border: Border.all(
-                  color: model.challenge ? Colors.amber : Colors.white,
-                  width: 2,
+                  color: model.challenge || current ? Colors.amber : Colors.white,
+                  width: current ? 3 : 2,
                 ),
                 boxShadow: const [
                   BoxShadow(

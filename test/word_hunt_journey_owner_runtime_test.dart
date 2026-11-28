@@ -179,13 +179,13 @@ void main() {
     expect(previewMap().themeSchedule, same(JourneyThemeSchedule.production));
     expect(previewMap().artRegistry, isNull);
     expect(previewMap().initialOrdinal, 1);
-    expect(previewMap().publishedLevelCount, 110);
+    expect(previewMap().publishedLevelCount, 15000);
     expect(previewMap().onLevelTap, isNull);
     final stops = tester.widget<DropdownButton<int>>(
       find.byKey(const Key('journey_preview_ordinal')),
     );
     expect(stops.items!.map((item) => item.value), [
-      1, 20, 21, 50, 51, 75, 76, 100, 101,
+      1, 20, 21, 40, 50, 51, 75, 76, 100, 101, 110, 250, 500, 1000, 15000,
     ]);
     stops.onChanged!(101);
     await tester.pumpAndSettle();

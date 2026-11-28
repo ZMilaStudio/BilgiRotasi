@@ -262,7 +262,23 @@ class JourneyOwnerVisualPreview extends StatefulWidget {
 class _PreviewState extends State<JourneyOwnerVisualPreview> {
   final controller = WordHuntJourneyMapController();
   static final _syntheticArt = JourneyArtRegistry(const []);
-  static const _fenerStops = [1, 20, 21, 50, 51, 75, 76, 100, 101];
+  static const _productionStops = [
+    1,
+    20,
+    21,
+    40,
+    50,
+    51,
+    75,
+    76,
+    100,
+    101,
+    110,
+    250,
+    500,
+    1000,
+    15000,
+  ];
   static const _syntheticStops = [
     20,
     21,
@@ -339,7 +355,7 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
             synthetic ? 'Fener Burnu’na dön' : '15.000 bölümlük QA haritasını aç',
           ),
         ),
-        Text(synthetic ? 'Sentetik QA haritası' : 'Fener Burnu • L1–101'),
+        Text(synthetic ? 'Sentetik QA haritası' : 'Journey tema önizlemesi'),
         TextButton(
           key: const Key('journey_measure'),
           onPressed: measure,
@@ -349,7 +365,7 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
         DropdownButton<int>(
           key: const Key('journey_preview_ordinal'),
           value: ordinal,
-          items: (synthetic ? _syntheticStops : _fenerStops)
+          items: (synthetic ? _syntheticStops : _productionStops)
               .map((n) => DropdownMenuItem(value: n, child: Text('L$n')))
               .toList(),
           onChanged: (n) {
@@ -361,7 +377,7 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
         ),
         Expanded(
           child: WordHuntInfiniteJourneyMapScreen(
-            publishedLevelCount: synthetic ? 15000 : 110,
+            publishedLevelCount: 15000,
             initialOrdinal: ordinal,
             currentOrdinal: adapter.currentOrdinal ?? 40,
             controller: controller,

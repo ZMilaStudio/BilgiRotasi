@@ -292,6 +292,9 @@ void main() {
             .hasAction(ui.SemanticsAction.tap),
         isFalse,
       );
+      final semantics = tester.getSemantics(node).getSemanticsData();
+      expect(semantics.label, contains('sıradaki bölüm'));
+      expect(semantics.flagsCollection.isButton, isFalse);
       expect(find.byKey(const Key('word_hunt_journey_level_22')), findsNothing);
       await tester.pumpWidget(const SizedBox());
       controller.jumpToLevel(1);

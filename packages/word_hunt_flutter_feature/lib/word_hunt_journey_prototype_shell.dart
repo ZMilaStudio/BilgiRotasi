@@ -9,7 +9,7 @@ import 'word_hunt_journey_theme_demo.dart';
 import 'package:word_hunt_content/word_hunt_journey_gameplay_resolver.dart';
 import 'word_hunt_journey_gameplay_host.dart';
 
-/// Independent widget entry. Does not connect to production navigation/storage.
+/// Journey entry with injected catalog and isolated save repository.
 class WordHuntJourneyPrototypeShell extends StatefulWidget {
   const WordHuntJourneyPrototypeShell({
     super.key,
@@ -60,7 +60,7 @@ class _ShellState extends State<WordHuntJourneyPrototypeShell> {
       if (mounted)
         setState(() {
           _loading = false;
-          _feedback = 'Kayıt yüklenemedi. Tekrar dene.';
+          _feedback = 'Kayıt yüklenemedi. Kaydın değiştirilmedi.';
         });
     }
   }
@@ -158,6 +158,7 @@ class _ShellState extends State<WordHuntJourneyPrototypeShell> {
       return;
     }
     _opening = true;
+    String? completionFeedback;
     try {
       if (!await _persist(
         () => _progress!.recordLastViewed(journeyStableId(ordinal)),
@@ -174,18 +175,29 @@ class _ShellState extends State<WordHuntJourneyPrototypeShell> {
                         record: record,
                         level: payload!,
                         now: widget.gameplayNow,
-                        onCompletion:
-                            (result) => _persist(() {
-                              if (!result.completed ||
-                                  result.stableLevelId != record.stableId) {
-                                throw StateError('Unexpected Journey outcome.');
-                              }
-                              _progress!.recordCompletion(
-                                result.stableLevelId,
-                                stars: result.earnedStars,
-                                bonusFound: result.bonusFoundCount,
-                              );
-                            }),
+                        onCompletion: (result) async {
+                          final saved = await _persist(() {
+                            if (!result.completed ||
+                                result.stableLevelId != record.stableId) {
+                              throw StateError('Unexpected Journey outcome.');
+                            }
+                            _progress!.recordCompletion(
+                              result.stableLevelId,
+                              stars: result.earnedStars,
+                              bonusFound: result.bonusFoundCount,
+                            );
+                          });
+                          if (!saved) return false;
+                          final next = adapter.currentOrdinal;
+                          final suffix = next == null
+                              ? 'Yeni bölümler yakında.'
+                              : 'Sıradaki bölüm: $next.';
+                          completionFeedback =
+                              'Bölüm $ordinal tamamlandı. '
+                              '${result.earnedStars} yıldız, '
+                              '${result.bonusFoundCount} bonus. $suffix';
+                          return true;
+                        },
                       )
                       : WordHuntJourneySyntheticLevelScreen(
                         ordinal: ordinal,
@@ -204,7 +216,7 @@ class _ShellState extends State<WordHuntJourneyPrototypeShell> {
         ),
       );
       if (!mounted) return;
-      setState(() {});
+      setState(() => _feedback = completionFeedback);
       _map.jumpToLevel(_anchor);
     } finally {
       _opening = false;
@@ -408,6 +420,7 @@ class _GoToState extends State<_GoToLevelDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
     title: const Text('Bölüme Git'),
     content: Column(
       mainAxisSize: MainAxisSize.min,
