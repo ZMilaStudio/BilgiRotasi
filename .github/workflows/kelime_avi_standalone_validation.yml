@@ -9,6 +9,9 @@ on:
       - 'packages/word_hunt_flutter_feature/**'
       - 'packages/word_hunt_content/**'
       - 'packages/word_hunt_domain/**'
+      - 'test/word_hunt_journey_owner_runtime_test.dart'
+      - 'test/word_hunt_journey_production_visual_test.dart'
+      - 'test/word_hunt_journey_raster_art_test.dart'
       - '.github/workflows/kelime_avi_standalone_validation.yml'
   workflow_dispatch:
 
@@ -63,6 +66,16 @@ jobs:
           gradle="$STANDALONE_DIR/android/app/build.gradle.kts"
           grep -Fq 'namespace = "com.zmilastudio.kelimeavi"' "$gradle"
           grep -Fq 'applicationId = "com.zmilastudio.kelimeavi"' "$gradle"
+
+      - name: Journey owner preview ve raster doğrulaması
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter test --no-pub --concurrency=2 \
+            test/word_hunt_journey_owner_runtime_test.dart \
+            test/word_hunt_journey_production_visual_test.dart \
+            test/word_hunt_journey_raster_art_test.dart
 
       - name: Standalone bağımlılıklarını çöz
         working-directory: apps/kelime_avi_standalone

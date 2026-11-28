@@ -124,3 +124,22 @@ Focal alignment axes must be finite in [-1,1]. No huge single-band/15k bitmap.
    screen/uncaught missing-asset exception. Partial failed kits remain observable.
 8. Linux/Android and physical visual/memory acceptance remain pending. This task
    creates no PR, CI dispatch, APK/AAB, signing or release publication.
+
+
+## Owner preview on the production theme schedule
+
+In the debug-only owner entry, open **TEST ARAÇLARI → HARİTA GÖRSEL
+ÖNİZLEME**. Fener starts at L1 and offers L1, L20/L21, L50/L51, L75/L76
+and L100/L101 inspection stops. Scroll through L110 to see the complete
+ten-row blend after L100. This view uses the production theme schedule
+and normal production registry. It shows procedural scenery until kits
+are registered. Preview ordinals above L40 have no gameplay action and
+the preview never writes a save. The separate 15,000-level synthetic QA
+mode retains its own palette and uses an empty raster registry.
+
+On arrival of approved exports, declare the actual leaf directories in
+both app pubspecs (Flutter asset directory entries are non-recursive).
+Keep the existing standalone asset link. Verify the actual bundle lists
+and inspect the four seams and gameplay readability on a phone at the
+registered crop and scale. PR standalone validation includes the owner
+preview, production visual and injected-raster widget tests.

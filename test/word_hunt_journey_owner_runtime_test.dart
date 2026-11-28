@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:word_hunt_content/word_hunt_journey_catalog.dart';
 import 'package:word_hunt_content/word_hunt_starter_content.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_prototype_shell.dart';
+import 'package:word_hunt_flutter_feature/word_hunt_journey_theme.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_infinite_journey_map_screen.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_screens.dart';
 import '../apps/kelime_avi_standalone/lib/journey_owner_test_main.dart';
@@ -158,7 +159,7 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets('preview 15k has no launch callback and no save mutation', (
+  testWidgets('Fener and synthetic previews do not launch levels or write saves', (
     tester,
   ) async {
     final prefs = OwnerPreferencesSpy();
@@ -171,15 +172,38 @@ void main() {
     await press(tester, 'journey_test_tools');
     await tester.ensureVisible(find.byKey(const Key('journey_preview')));
     await press(tester, 'journey_preview');
-    final map = tester.widget<WordHuntInfiniteJourneyMapScreen>(
+    WordHuntInfiniteJourneyMapScreen previewMap() => tester.widget(
       find.byType(WordHuntInfiniteJourneyMapScreen),
     );
-    expect(map.publishedLevelCount, 15000);
-    expect(map.onLevelTap, isNull);
-    map.controller!.jumpToLevel(15000);
+
+    expect(previewMap().themeSchedule, same(JourneyThemeSchedule.production));
+    expect(previewMap().artRegistry, isNull);
+    expect(previewMap().initialOrdinal, 1);
+    expect(previewMap().publishedLevelCount, 110);
+    expect(previewMap().onLevelTap, isNull);
+    final stops = tester.widget<DropdownButton<int>>(
+      find.byKey(const Key('journey_preview_ordinal')),
+    );
+    expect(stops.items!.map((item) => item.value), [
+      1, 20, 21, 50, 51, 75, 76, 100, 101,
+    ]);
+    stops.onChanged!(101);
+    await tester.pumpAndSettle();
+    expect(previewMap().initialOrdinal, 101);
+
+    await press(tester, 'journey_preview_mode');
+    expect(previewMap().themeSchedule, same(JourneyThemeSchedule.synthetic));
+    expect(previewMap().artRegistry!.installationManifest()['kits'], isEmpty);
+    expect(previewMap().publishedLevelCount, 15000);
+    expect(previewMap().onLevelTap, isNull);
+    previewMap().controller!.jumpToLevel(15000);
     await tester.pumpAndSettle();
     await press(tester, 'journey_measure');
     expect(find.textContaining('Monteli chunk:'), findsOneWidget);
+    await press(tester, 'journey_preview_mode');
+    expect(previewMap().themeSchedule, same(JourneyThemeSchedule.production));
+    expect(previewMap().initialOrdinal, 1);
+    expect(find.textContaining('Monteli chunk:'), findsNothing);
     expect(prefs.writes, isEmpty);
     expect(prefs.removals, isEmpty);
     expect(find.byType(WordHuntLevelProductionScreen), findsNothing);

@@ -5,6 +5,7 @@ import 'package:word_hunt_content/word_hunt_starter_content.dart';
 import 'package:word_hunt_domain/word_hunt_journey_progress.dart';
 import 'package:word_hunt_domain/word_hunt_journey_save_codec.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_infinite_journey_map_screen.dart';
+import 'package:word_hunt_flutter_feature/word_hunt_journey_art.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_map_state_adapter.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_prototype_shell.dart';
 import 'package:word_hunt_flutter_feature/word_hunt_journey_theme.dart';
@@ -162,7 +163,7 @@ class _OwnerHomeState extends State<_OwnerHome> {
               ),
               ListTile(
                 key: const Key('journey_preview'),
-                title: const Text('HARİTA GÖRSEL ÖNİZLEME • 15.000'),
+                title: const Text('HARİTA GÖRSEL ÖNİZLEME'),
                 subtitle: const Text('Kayıt yazmaz • oyun açmaz'),
                 onTap: () async {
                   WordHuntJourneySaveV1? save;
@@ -260,8 +261,35 @@ class JourneyOwnerVisualPreview extends StatefulWidget {
 
 class _PreviewState extends State<JourneyOwnerVisualPreview> {
   final controller = WordHuntJourneyMapController();
-  int ordinal = 50;
+  static final _syntheticArt = JourneyArtRegistry(const []);
+  static const _fenerStops = [1, 20, 21, 50, 51, 75, 76, 100, 101];
+  static const _syntheticStops = [
+    20,
+    21,
+    50,
+    100,
+    101,
+    150,
+    250,
+    350,
+    500,
+    5000,
+    15000,
+  ];
+
+  bool synthetic = false;
+  int ordinal = 1;
   String? telemetry;
+
+  void togglePreview() {
+    setState(() {
+      synthetic = !synthetic;
+      ordinal = synthetic ? 50 : 1;
+      telemetry = null;
+    });
+    controller.jumpToLevel(ordinal);
+  }
+
   void measure() {
     var chunks = 0, nodes = 0, decor = 0;
     void visit(Element element) {
@@ -305,6 +333,14 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
       children: [
         const Text('Kayıt değişmez • oyun açılmaz'),
         TextButton(
+          key: const Key('journey_preview_mode'),
+          onPressed: togglePreview,
+          child: Text(
+            synthetic ? 'Fener Burnu’na dön' : '15.000 bölümlük QA haritasını aç',
+          ),
+        ),
+        Text(synthetic ? 'Sentetik QA haritası' : 'Fener Burnu • L1–101'),
+        TextButton(
           key: const Key('journey_measure'),
           onPressed: measure,
           child: const Text('MONTE SAYILARINI ÖLÇ'),
@@ -313,19 +349,9 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
         DropdownButton<int>(
           key: const Key('journey_preview_ordinal'),
           value: ordinal,
-          items: [
-            20,
-            21,
-            50,
-            100,
-            101,
-            150,
-            250,
-            350,
-            500,
-            5000,
-            15000,
-          ].map((n) => DropdownMenuItem(value: n, child: Text('L$n'))).toList(),
+          items: (synthetic ? _syntheticStops : _fenerStops)
+              .map((n) => DropdownMenuItem(value: n, child: Text('L$n')))
+              .toList(),
           onChanged: (n) {
             if (n != null) {
               setState(() => ordinal = n);
@@ -335,13 +361,16 @@ class _PreviewState extends State<JourneyOwnerVisualPreview> {
         ),
         Expanded(
           child: WordHuntInfiniteJourneyMapScreen(
-            publishedLevelCount: 15000,
+            publishedLevelCount: synthetic ? 15000 : 110,
             initialOrdinal: ordinal,
             currentOrdinal: adapter.currentOrdinal ?? 40,
             controller: controller,
             stateForOrdinal: adapter.presentationForOrdinal,
             showContinueControl: false,
-            themeSchedule: JourneyThemeSchedule.synthetic,
+            themeSchedule: synthetic
+                ? JourneyThemeSchedule.synthetic
+                : JourneyThemeSchedule.production,
+            artRegistry: synthetic ? _syntheticArt : null,
           ),
         ),
       ],
