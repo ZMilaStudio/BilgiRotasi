@@ -181,6 +181,7 @@ class _JourneyMapState extends State<WordHuntInfiniteJourneyMapScreen> {
                           geometry: geometry,
                           chunk: chunk,
                           count: widget.publishedLevelCount,
+                          currentOrdinal: widget.currentOrdinal,
                           width: constraints.maxWidth,
                           visible: visible,
                           resolver: widget.stateForOrdinal,
@@ -217,6 +218,7 @@ class _JourneyChunk extends StatelessWidget {
     required this.geometry,
     required this.chunk,
     required this.count,
+    required this.currentOrdinal,
     required this.width,
     required this.visible,
     required this.resolver,
@@ -226,7 +228,7 @@ class _JourneyChunk extends StatelessWidget {
     this.artProvider,
   });
   final WordHuntJourneyGeometry geometry;
-  final int chunk, count;
+  final int chunk, count, currentOrdinal;
   final double width;
   final Rect visible;
   final WordHuntJourneyStateResolver resolver;
@@ -294,6 +296,8 @@ class _JourneyChunk extends StatelessWidget {
                   geometry: geometry,
                   chunk: chunk,
                   count: count,
+                  currentOrdinal: currentOrdinal,
+                  schedule: themeSchedule,
                   width: width,
                 ),
               ),
@@ -341,22 +345,33 @@ class _JourneyChunk extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color:
-                    !model.unlocked
-                        ? const Color(0xFF5C6670)
-                        : current
-                        ? const Color(0xFF985700)
-                        : const Color(0xFF22614E),
-                border: Border.all(
-                  color: model.challenge || current ? Colors.amber : Colors.white,
-                  width: current ? 3 : 2,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: !model.unlocked
+                      ? const [Color(0xFF4E5B6C), Color(0xFF26323D)]
+                      : current
+                      ? const [Color(0xFFA06428), Color(0xFF55310F)]
+                      : const [Color(0xFF32705E), Color(0xFF13372E)],
                 ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0xFF08121D),
-                    blurRadius: 4,
+                border: Border.all(
+                  color: current || model.challenge
+                      ? const Color(0xFFFFD082)
+                      : model.unlocked
+                      ? const Color(0xFFA7CFBE)
+                      : const Color(0xFF8D9DAC),
+                  width: current ? 3 : 1.5,
+                ),
+                boxShadow: [
+                  const BoxShadow(
+                    color: Color(0xDD09121C),
+                    offset: Offset(0, 2),
+                    blurRadius: 5,
                     spreadRadius: 2,
                   ),
+                  if (current)
+                    const BoxShadow(color: Color(0x77F6B453), spreadRadius: 3,
+                      blurRadius: 8),
                 ],
               ),
               child: Column(
@@ -381,7 +396,7 @@ class _JourneyChunk extends StatelessWidget {
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
-                          fontSize: 16,
+                          fontSize: 17,
                         ),
                       ),
                     ),
@@ -393,7 +408,7 @@ class _JourneyChunk extends StatelessWidget {
                         for (var i = 0; i < 3; i++)
                           Icon(
                             i < model.stars ? Icons.star : Icons.star_outline,
-                            size: 14,
+                            size: 15,
                             color:
                                 i < model.stars
                                     ? Colors.amber
@@ -419,41 +434,98 @@ class _JourneyRoutePainter extends CustomPainter {
     required this.chunk,
     required this.count,
     required this.width,
+    required this.currentOrdinal,
+    required this.schedule,
   });
   final WordHuntJourneyGeometry geometry;
-  final int chunk, count;
+  final int chunk, count, currentOrdinal;
   final double width;
+  final JourneyThemeSchedule? schedule;
+
+  Color _stone(JourneyScenery scenery) => switch (scenery) {
+    JourneyScenery.coast => const Color(0xFFD6B889),
+    JourneyScenery.forest => const Color(0xFFB7B19A),
+    JourneyScenery.sky => const Color(0xFFE5D3CB),
+    JourneyScenery.night => const Color(0xFFADBCD0),
+  };
+
+  Color _material(int n) {
+    final frame = schedule?.transitionForOrdinal(n);
+    if (frame == null) return _stone(JourneyScenery.coast);
+    return Color.lerp(_stone(frame.from.scenery), _stone(frame.to.scenery),
+        frame.mix)!;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    final paint =
-        Paint()
-          ..color = const Color(0xFFD9C79A)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 5
-          ..strokeCap = StrokeCap.butt;
-    final path = Path();
-    for (final curve in geometry.curvesForChunk(chunk, count, width)) {
-      path.moveTo(curve.start.dx, curve.start.dy);
-      path.cubicTo(
-        curve.control1.dx,
-        curve.control1.dy,
-        curve.control2.dx,
-        curve.control2.dy,
-        curve.end.dx,
-        curve.end.dy,
-      );
+    final first = math.max(1, chunk * geometry.levelsPerChunk);
+    final last = math.min(count - 1, (chunk + 1) * geometry.levelsPerChunk);
+    final origin = Offset(0, chunk * geometry.chunkExtent);
+    final route = Path();
+    final edges = <(int, WordHuntJourneyCurve, Path)>[];
+    for (var n = first; n <= last; n++) {
+      // Each bordering chunk draws the same full edge and clips it at its
+      // boundary. A butt cap is never exposed at the horizontal seam.
+      final curve = geometry.curveForEdge(n, width).shift(-origin);
+      final part = Path()
+        ..moveTo(curve.start.dx, curve.start.dy)
+        ..cubicTo(curve.control1.dx, curve.control1.dy, curve.control2.dx,
+            curve.control2.dy, curve.end.dx, curve.end.dy);
+      route.addPath(part, Offset.zero);
+      edges.add((n, curve, part));
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = const Color(0xFF08121D)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 9
-        ..strokeCap = StrokeCap.butt,
-    );
-    canvas.drawPath(path, paint);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.butt;
+    canvas.drawPath(route, paint
+      ..color = const Color(0xBB081019)
+      ..strokeWidth = 19
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
+    canvas.drawPath(route, paint
+      ..maskFilter = null
+      ..color = const Color(0xFF22232A)
+      ..strokeWidth = 14);
+    for (final (n, curve, part) in edges) {
+      Color tone(int ordinal) => Color.lerp(
+        _material(ordinal),
+        ordinal <= currentOrdinal
+            ? const Color(0xFFF1CF91)
+            : const Color(0xFF8E969E),
+        ordinal <= currentOrdinal ? .23 : .22,
+      )!;
+      final a = tone(n), b = tone(n + 1);
+      Shader gradient(Color start, Color end) => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [start, end],
+      ).createShader(Rect.fromLTRB(0, curve.start.dy, width, curve.end.dy));
+      canvas.drawPath(part, paint
+        ..strokeWidth = 10
+        ..shader = gradient(Color.lerp(a, Colors.black, .28)!,
+            Color.lerp(b, Colors.black, .28)!));
+      canvas.drawPath(part, paint
+        ..strokeWidth = 6
+        ..shader = gradient(a, b));
+      canvas.drawPath(part, paint
+        ..strokeWidth = 1.2
+        ..shader = gradient(Color.lerp(a, Colors.white, .30)!,
+            Color.lerp(b, Colors.white, .30)!));
+      paint.shader = null;
+      // Short, irregular joints read as weathered stone at phone scale.
+      final grain = Paint()
+        ..color = const Color(0x4F382F2A)
+        ..strokeWidth = .8;
+      for (final metric in part.computeMetrics()) {
+        for (var d = 9.0 + (n % 5); d < metric.length - 8; d += 9 + n % 4) {
+          final tangent = metric.getTangentForOffset(d)!;
+          final normal = Offset(-tangent.vector.dy, tangent.vector.dx);
+          canvas.drawLine(tangent.position - normal * 2,
+              tangent.position + normal * 2.7, grain);
+        }
+      }
+    }
     canvas.restore();
   }
 
@@ -462,5 +534,7 @@ class _JourneyRoutePainter extends CustomPainter {
       old.chunk != chunk ||
       old.count != count ||
       old.width != width ||
-      old.geometry.levelsPerChunk != geometry.levelsPerChunk;
+      old.geometry.levelsPerChunk != geometry.levelsPerChunk ||
+      old.currentOrdinal != currentOrdinal ||
+      old.schedule != schedule;
 }

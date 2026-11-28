@@ -124,12 +124,21 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Journey owner inceleme PDF'sini hazırla
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 231
+        shell: bash
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          python3 tools/journey_visual_contact_sheet.py "$RUNNER_TEMP/journey-visual-proof"
+
       - name: Journey harita çizimlerini sakla
         if: github.event_name == 'pull_request' && github.event.pull_request.number == 231
         uses: actions/upload-artifact@v4
         with:
           name: Journey-widget-visuals-${{ env.VALIDATION_SHA }}
-          path: ${{ runner.temp }}/journey-visual-proof/*.png
+          path: |
+            ${{ runner.temp }}/journey-visual-proof/*.png
+            ${{ runner.temp }}/journey-visual-proof/Journey-Owner-Contact-Sheet.pdf
           if-no-files-found: error
           retention-days: 14
 

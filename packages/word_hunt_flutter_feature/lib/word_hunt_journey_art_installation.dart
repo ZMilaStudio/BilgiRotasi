@@ -2,9 +2,12 @@ part of 'word_hunt_journey_art.dart';
 
 /// Generated Journey artwork assembled for feature-branch owner acceptance.
 /// Original masters stay outside the Flutter bundle.
+final _fenerWorld = _journeyAsset('fener/shore/world');
+
 JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   JourneyArtKit(
     themeId: 'fener_shore_v1',
+    worldBackdrop: _fenerWorld,
     baseAtmosphere: _journeyAsset('fener/shore/base'),
     leftEnvironment: [_journeyAsset('fener/shore/left_01')],
     landmarkAssets: {
@@ -14,6 +17,7 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   ),
   JourneyArtKit(
     themeId: 'fener_cliffs_v1',
+    worldBackdrop: _fenerWorld,
     baseAtmosphere: _journeyAsset('fener/cliffs/base'),
     rightEnvironment: [
       _journeyAsset('fener/cliffs/right_01'),
@@ -25,6 +29,7 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   ),
   JourneyArtKit(
     themeId: 'fener_approach_v1',
+    worldBackdrop: _fenerWorld,
     baseAtmosphere: _journeyAsset('fener/approach/base'),
     leftEnvironment: [_journeyAsset('fener/approach/left_01')],
     landmarkAssets: {
@@ -33,6 +38,7 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   ),
   JourneyArtKit(
     themeId: 'fener_beacon_v1',
+    worldBackdrop: _fenerWorld,
     baseAtmosphere: _journeyAsset('fener/beacon/base'),
     rightEnvironment: [
       _journeyAsset('fener/beacon/right_01'),
@@ -44,6 +50,7 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   ),
   JourneyArtKit(
     themeId: 'forest_v1',
+    worldBackdrop: _journeyAsset('biomes/forest/world'),
     baseAtmosphere: _journeyAsset('biomes/forest/base'),
     leftEnvironment: [
       _journeyAsset('biomes/forest/terrain'),
@@ -53,6 +60,7 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   ),
   JourneyArtKit(
     themeId: 'sky_v1',
+    worldBackdrop: _journeyAsset('biomes/sky/world'),
     baseAtmosphere: _journeyAsset('biomes/sky/base'),
     leftEnvironment: [
       _journeyAsset('biomes/sky/terrain'),
@@ -62,6 +70,7 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   ),
   JourneyArtKit(
     themeId: 'night_v1',
+    worldBackdrop: _journeyAsset('biomes/night/world'),
     baseAtmosphere: _journeyAsset('biomes/night/base'),
     leftEnvironment: [
       _journeyAsset('biomes/night/terrain'),
@@ -70,6 +79,7 @@ JourneyArtRegistry _installedJourneyArtRegistry() => JourneyArtRegistry([
   ),
   JourneyArtKit(
     themeId: 'coast_v1',
+    worldBackdrop: _journeyAsset('biomes/coast/world'),
     baseAtmosphere: _journeyAsset('biomes/coast/base'),
     leftEnvironment: [
       _journeyAsset('biomes/coast/terrain'),
@@ -150,4 +160,14 @@ const _journeyExports = <String, (Size, String, BoxFit)>{
       'f7af88ff54fdec3a1f50110164a4cfdaaff88d6640bc412d58c59facb553fae5', BoxFit.contain),
   'biomes/sky/terrain_low': (Size(512, 256),
       '26f5023763beb1af3cde51b49c891876b335dc41ac3e69033f063f73b69ecd30', BoxFit.contain),
+  'biomes/coast/world': (Size(768, 768),
+      'd5fe7ece481d59b409e1937175ebf65eee33cd5bb68bffa8bfc21d1e0753568d', BoxFit.fill),
+  'biomes/forest/world': (Size(768, 768),
+      '84465b36edcd25ed395d02f9b7458103b155661679f530b6f01dafd3ceab1a13', BoxFit.fill),
+  'biomes/sky/world': (Size(768, 768),
+      '9d8b22a85a3614a2b42336f27a94ef069be9ae3015bc526c6483ffacd9e1cff0', BoxFit.fill),
+  'biomes/night/world': (Size(768, 768),
+      'e12da7185811c32fc78570ea31daa102b16d23596d4f9467b391bb7aded48217', BoxFit.fill),
+  'fener/shore/world': (Size(768, 768),
+      '278f88f70ff9c5ad1c8de7718f3a752847dfe8b517e0cfd805d0c7951438a7c1', BoxFit.fill),
 };

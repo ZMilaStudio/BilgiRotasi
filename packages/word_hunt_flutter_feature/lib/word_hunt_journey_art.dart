@@ -14,6 +14,7 @@ class JourneyArtKit {
     List<JourneyArtAsset> leftEnvironment = const [],
     List<JourneyArtAsset> rightEnvironment = const [],
     this.atmosphereOverlay,
+    this.worldBackdrop,
     Map<int, JourneyArtAsset> landmarkAssets = const {},
     this.transitionPartner,
     this.environmentWidthFraction = .32,
@@ -39,12 +40,13 @@ class JourneyArtKit {
   final String themeId;
   final JourneyArtAsset baseAtmosphere;
   final List<JourneyArtAsset> leftEnvironment, rightEnvironment;
-  final JourneyArtAsset? atmosphereOverlay;
+  final JourneyArtAsset? atmosphereOverlay, worldBackdrop;
   final Map<int, JourneyArtAsset> landmarkAssets;
   final String? transitionPartner;
   final double environmentWidthFraction, corridorWidth, corridorOpacity;
   Iterable<JourneyArtAsset> get assets sync* {
     yield baseAtmosphere;
+    if (worldBackdrop != null) yield worldBackdrop!;
     yield* leftEnvironment;
     yield* rightEnvironment;
     if (atmosphereOverlay != null) yield atmosphereOverlay!;
@@ -57,14 +59,14 @@ class JourneyArtKit {
 
 class JourneyArtRegistry {
   JourneyArtRegistry(Iterable<JourneyArtKit> kits) {
-    final paths = <String>{}, owners = <int>{};
+    final paths = <String, JourneyArtAsset>{}, owners = <int>{};
     for (final kit in kits) {
       if (_kits.containsKey(kit.themeId)) {
         throw ArgumentError('Duplicate theme.');
       }
       for (final asset in kit.assets) {
-        if (!paths.add(asset.path)) {
-          throw ArgumentError('Duplicate asset path.');
+        if (!identical(paths.putIfAbsent(asset.path, () => asset), asset)) {
+          throw ArgumentError('Conflicting asset path.');
         }
       }
       for (final n in kit.landmarkAssets.keys) {
@@ -83,7 +85,8 @@ class JourneyArtRegistry {
   }
   final _kits = <String, JourneyArtKit>{};
   JourneyArtKit? operator [](String id) => _kits[id];
-  Iterable<JourneyArtAsset> get assets => _kits.values.expand((kit) => kit.assets);
+  Iterable<JourneyArtAsset> get assets =>
+      _kits.values.expand((kit) => kit.assets).toSet();
 
   void validateForSchedule(JourneyThemeSchedule schedule) {
     final themeIds = {
@@ -107,7 +110,9 @@ class JourneyArtRegistry {
 
   /// Export outside the repo in an installation test, alongside the actual
   /// target Flutter AssetManifest.listAssets(); validated by Python tooling.
-  Map<String, Object> installationManifest() => {
+  Map<String, Object> installationManifest() {
+    final paths = <String>{};
+    return {
     'kits': [
       for (final kit in _kits.values)
         {
@@ -116,6 +121,7 @@ class JourneyArtRegistry {
           'landmarks': kit.landmarkAssets.keys.toList(),
           'assets': [
             for (final asset in kit.assets)
+              if (paths.add(asset.path))
               {
                 'path': asset.path,
                 'sha256': asset.sha256,
@@ -129,7 +135,8 @@ class JourneyArtRegistry {
           ],
         },
     ],
-  };
+    };
+  }
 
   static final empty = JourneyArtRegistry(const []);
   static final production = _installedJourneyArtRegistry();
@@ -226,6 +233,7 @@ class _RasterState extends State<JourneyRasterBackground> {
 
         bases.add(kit.baseAtmosphere.path);
         add(kit.baseAtmosphere);
+        add(kit.worldBackdrop);
         add(kit.variant(kit.leftEnvironment, n));
         add(kit.variant(kit.rightEnvironment, n));
         add(kit.atmosphereOverlay);
@@ -394,6 +402,22 @@ class JourneyRasterPainter extends CustomPainter {
         }
 
         tile(kit.baseAtmosphere);
+        final backdrop = images[kit.worldBackdrop?.path];
+        if (backdrop != null) {
+          _paintWorld(canvas, backdrop, rect, (n - 1) * geometry.rowPitch);
+          // Slow tonal drift differentiates returns to a biome without
+          // changing the global tile phase or interrupting a chunk seam.
+          final a = .045 + .025 * math.sin((n - 1) / 23);
+          final b = .045 + .025 * math.sin(n / 23);
+          canvas.drawRect(rect, Paint()..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFF283446).withValues(alpha: a),
+              const Color(0xFF283446).withValues(alpha: b),
+            ],
+          ).createShader(rect));
+        }
         void side(JourneyArtAsset? asset, bool right) {
           final image = asset == null ? null : images[asset.path];
           if (image == null) return;
@@ -406,7 +430,8 @@ class JourneyRasterPainter extends CustomPainter {
               (.68 + (seed % 7) * .055);
           final height = (2.15 + (seed % 4) * .25) * geometry.rowPitch;
           final offset = (seed % 6) * .17 * geometry.rowPitch;
-          final left = onRight ? width - w : 0.0;
+          final inset = backdrop == null ? 0.0 : -w * .35;
+          final left = onRight ? width - w - inset : inset;
           canvas.save();
           if (mirrored) {
             canvas.translate(2 * left + w, 0);
@@ -504,6 +529,43 @@ class JourneyRasterPainter extends CustomPainter {
       );
     }
     canvas.restore();
+  }
+
+  void _paintWorld(Canvas canvas, ui.Image image, Rect row, double globalY) {
+    final height = width * 1.25;
+    final overlap = height * .24;
+    final stride = height - overlap;
+    final first = ((globalY - height) / stride).floor() + 1;
+    final last = ((globalY + row.height) / stride).floor();
+    final source = Rect.fromLTWH(0, 0, image.width.toDouble(),
+        image.height.toDouble());
+    final paint = Paint()..filterQuality = FilterQuality.low;
+    for (var index = first; index <= last; index++) {
+      final top = row.top + index * stride - globalY;
+      final frame = Rect.fromLTWH(0, top, width, height);
+      if (!frame.overlaps(row)) continue;
+      final fading = index != first && row.top < top + overlap;
+      if (fading) canvas.saveLayer(row, Paint());
+      canvas.save();
+      // Alternate bank orientation over a longer cycle. The overlap
+      // absorbs the join; there is no restart at a render chunk.
+      if ((index + index ~/ 3).isOdd) {
+        canvas.translate(width, 0);
+        canvas.scale(-1, 1);
+      }
+      canvas.drawImageRect(image, source, frame, paint);
+      canvas.restore();
+      if (fading) {
+        canvas.drawRect(row, Paint()
+          ..blendMode = BlendMode.dstIn
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.transparent, Colors.white],
+          ).createShader(Rect.fromLTWH(0, top, width, overlap)));
+        canvas.restore();
+      }
+    }
   }
 
   @override

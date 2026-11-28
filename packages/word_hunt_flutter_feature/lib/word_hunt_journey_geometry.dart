@@ -36,16 +36,20 @@ class WordHuntJourneyGeometry {
 
   Offset globalCenterForOrdinal(int ordinal, double viewportWidth) {
     assert(ordinal >= 1);
-    final laneWidth = math.min(
-      maxLaneWidth,
-      math.max(nodeHitSize, viewportWidth - (horizontalPadding * 2)),
-    );
-    final amplitude = math.max(0, (laneWidth - nodeHitSize) / 2);
+    final amplitude = _laneAmplitude(viewportWidth);
     final centerX = viewportWidth / 2;
     final phase = (ordinal - 1) * phaseStep;
     final x = centerX + math.sin(phase) * amplitude;
     final y = (rowPitch / 2) + ((ordinal - 1) * rowPitch);
     return Offset(x, y);
+  }
+
+  double _laneAmplitude(double viewportWidth) {
+    final laneWidth = math.min(
+      maxLaneWidth,
+      math.max(nodeHitSize, viewportWidth - (horizontalPadding * 2)),
+    );
+    return math.max(0, (laneWidth - nodeHitSize) / 2);
   }
 
   Offset localCenterForOrdinal(int ordinal, double viewportWidth) {
@@ -115,8 +119,17 @@ class WordHuntJourneyGeometry {
   WordHuntJourneyCurve curveForEdge(int ordinal, double width) {
     final a = globalCenterForOrdinal(ordinal, width);
     final b = globalCenterForOrdinal(ordinal + 1, width);
-    final midY = (a.dy + b.dy) / 2;
-    return WordHuntJourneyCurve(a, Offset(a.dx, midY), Offset(b.dx, midY), b);
+    final amplitude = _laneAmplitude(width);
+    Offset tangent(int n) => Offset(
+      amplitude * phaseStep * math.cos((n - 1) * phaseStep) / 3,
+      rowPitch / 3,
+    );
+    return WordHuntJourneyCurve(
+      a,
+      a + tangent(ordinal),
+      b - tangent(ordinal + 1),
+      b,
+    );
   }
 }
 

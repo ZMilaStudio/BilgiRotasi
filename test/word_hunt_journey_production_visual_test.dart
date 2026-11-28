@@ -238,7 +238,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       for (final n in [
-        1, 20, 21, 50, 51, 75, 76, 100, 101, 200, 250, 300, 301, 400, 401, 500, 1000, 2500, 5000, 10000, 15000,
+        1, 20, 21, 50, 51, 75, 76, 100, 101, 150, 200, 250, 300, 301, 350, 400, 401, 500, 1000, 2500, 5000, 10000, 15000,
       ]) {
         controller.jumpToLevel(n);
         await tester.pumpAndSettle();
@@ -271,6 +271,7 @@ void main() {
         );
         final expected = JourneyArtRegistry.production[schedule.themeForOrdinal(n).id]!;
         expect(mounted, contains(expected.baseAtmosphere.path));
+        expect(mounted, contains(expected.worldBackdrop!.path));
         final landmark = expected.landmarkAssets[n];
         if (landmark != null) expect(mounted, contains(landmark.path));
         expect(tester.takeException(), isNull);
