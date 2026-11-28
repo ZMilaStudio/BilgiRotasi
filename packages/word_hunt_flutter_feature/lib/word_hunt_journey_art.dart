@@ -419,11 +419,12 @@ class JourneyRasterPainter extends CustomPainter {
         final landmark = kit.landmarkAssets[n];
         if (id == schedule.themeForOrdinal(n).id && landmark != null) {
           final image = images[landmark.path];
-          if (image != null)
+          if (image != null) {
+            final nodeX = geometry.localCenterForOrdinal(n, width).dx;
             paintImage(
               canvas: canvas,
               rect: Rect.fromLTWH(
-                n.isEven ? width * .65 : 0,
+                nodeX < width / 2 ? width * .65 : 0,
                 rect.top,
                 width * .35,
                 geometry.rowPitch,
@@ -432,6 +433,7 @@ class JourneyRasterPainter extends CustomPainter {
               fit: landmark.fit,
               alignment: landmark.focalPoint,
             );
+          }
         }
         canvas.drawRect(
           rect,

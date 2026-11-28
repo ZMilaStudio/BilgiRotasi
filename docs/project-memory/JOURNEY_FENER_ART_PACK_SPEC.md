@@ -64,7 +64,7 @@ at top/bottom, so changes of variant never expose rectangular edges. Fit/focal
 metadata controls crop. No intentional important details underneath route.
 
 Landmark cutouts occupy a row-height side slot (112px tall, 35% viewport width),
-alternate deterministically by ordinal parity, and are owned once. Compose the
+sit on the side opposite the algorithmic node center, and are owned once. Compose the
 main lighthouse as a readable portrait silhouette at this display scale; do not
 expect a giant map-sized cutout. No lighthouse duplicates in both fade partners.
 
@@ -123,8 +123,9 @@ Focal alignment axes must be finite in [-1,1]. No huge single-band/15k bitmap.
    `journey_art_raster_active`, `journey_art_missing_fallback` and
    `journey_art_resource_fallback`. Failed image loading is handled, not a blank
    screen/uncaught missing-asset exception. Partial failed kits remain observable.
-8. Linux/Android and physical visual/memory acceptance remain pending. This task
-   creates no PR, CI dispatch, APK/AAB, signing or release publication.
+8. PR validation supplies Linux captures and a non-release Android debug
+   proof. Physical aesthetic acceptance and on-device memory measurements
+   require owner hardware.
 
 
 ## Owner preview on the production theme schedule
