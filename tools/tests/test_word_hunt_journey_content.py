@@ -84,6 +84,11 @@ class JourneyContentTest(unittest.TestCase):
         compiled = compile_journey(self.source, self.published)["levels"]
         self.published["levels"] = compiled
         vocab = set(self.level["targetWords"] + self.level["bonusWords"])
+        future_level = dict(self.level, index=2, id="next-reviewed-board",
+                            targetWords=["ZAMBAK"], bonusWords=["KAZMA"])
+        future_source = dict(self.source, levels=[future_level])
+        future_batch = compile_journey(future_source, self.published)["levels"]
+        self.published["levels"] += future_batch
         self.assertEqual(verify_installed(self.source, self.published, vocab), 1)
         with self.assertRaisesRegex(FactoryError, "locked vocabulary"):
             verify_installed(self.source, self.published, {"LAVANTA"})

@@ -102,11 +102,16 @@ def compile_journey(source, publication):
 
 
 def verify_installed(source, publication, vocabulary=None):
-    count = len(source["levels"])
-    if not count or count > len(publication["levels"]):
+    authored = source["levels"]
+    if not authored:
+        raise FactoryError("Editorial batch is empty")
+    first = min(level["index"] for level in authored)
+    start = first - 1
+    end = start + len(authored)
+    if start < 0 or end > len(publication["levels"]):
         raise FactoryError("Editorial batch does not fit the published prefix")
-    actual = publication["levels"][-count:]
-    prefix = dict(publication, levels=publication["levels"][:-count])
+    actual = publication["levels"][start:end]
+    prefix = dict(publication, levels=publication["levels"][:start])
     expected = compile_journey(source, prefix)["levels"]
     fields = (
         "id", "index", "type", "grid", "targetWords", "bonusWords",
@@ -120,7 +125,7 @@ def verify_installed(source, publication, vocabulary=None):
             for word in compiled["targetWords"] + compiled["bonusWords"]:
                 if word not in vocabulary:
                     raise FactoryError(f"L{compiled['index']}: word absent from locked vocabulary: {word}")
-    return count
+    return len(authored)
 
 
 def main():
